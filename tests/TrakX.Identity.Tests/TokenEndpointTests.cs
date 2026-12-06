@@ -1,7 +1,11 @@
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using TrakX.Identity.Infrastructure.Persistence;
 using Testcontainers.PostgreSql;
 
 namespace TrakX.Identity.Tests;
@@ -24,6 +28,18 @@ public sealed class IdentityApiFixture : IAsyncLifetime
     public HttpClient Client { get; private set; } = null!;
 
     public HttpClient NewClient() => _factory!.CreateClient();
+
+    /// <summary>A separate app instance (own rate-limit counters) with overridden settings, sharing the same database.</summary>
+    public HttpClient NewClient(Dictionary<string, string?> settings) =>
+        _factory!.WithWebHostBuilder(b => b.ConfigureAppConfiguration((_, c) => c.AddInMemoryCollection(settings))).CreateClient();
+
+    public async Task CreateUserAsync(string email, string password)
+    {
+        using var scope = _factory!.Services.CreateScope();
+        var users = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
+        var result = await users.CreateAsync(new ApplicationUser { Id = Guid.NewGuid(), UserName = email, Email = email }, password);
+        Assert.True(result.Succeeded);
+    }
 
     public async Task InitializeAsync()
     {
@@ -76,6 +92,20 @@ public sealed class TokenEndpointTests(IdentityApiFixture api)
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         var body = await response.Content.ReadFromJsonAsync<JsonElement>();
         Assert.Equal("invalid_grant", body.GetProperty("error").GetString());
+    }
+
+    [Fact]
+    public async Task Logout_via_revoke_makes_the_refresh_token_unusable()
+    {
+        var login = await PasswordLoginAsync(IdentityApiFixture.Password);
+        var refreshToken = (await login.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("refresh_token").GetString()!;
+
+        var revoke = await api.Client.PostAsync("/connect/revoke", Form(("client_id", "trakx-mobile"), ("token", refreshToken)));
+        Assert.Equal(HttpStatusCode.OK, revoke.StatusCode);
+
+        var replay = await api.Client.PostAsync("/connect/token", Form(
+            ("grant_type", "refresh_token"), ("client_id", "trakx-mobile"), ("refresh_token", refreshToken)));
+        Assert.Equal(HttpStatusCode.BadRequest, replay.StatusCode);
     }
 
     [Fact]

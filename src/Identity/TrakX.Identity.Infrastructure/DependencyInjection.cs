@@ -24,9 +24,9 @@ public static class DependencyInjection
         services.AddIdentityCore<ApplicationUser>(options =>
             {
                 options.User.RequireUniqueEmail = true;
-                options.Password.RequiredLength = 10;
-                options.Lockout.MaxFailedAccessAttempts = 5;
-                options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(15);
+                options.Password.RequiredLength = configuration.GetRequired<int>("Identity:Password:RequiredLength");
+                options.Lockout.MaxFailedAccessAttempts = configuration.GetRequired<int>("Identity:Lockout:MaxFailedAccessAttempts");
+                options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(configuration.GetRequired<int>("Identity:Lockout:LockoutMinutes"));
                 options.Lockout.AllowedForNewUsers = true;
             })
             .AddEntityFrameworkStores<IdentityDbContext>();

@@ -2,10 +2,11 @@ using System.Security.Claims;
 using System.Security.Cryptography.X509Certificates;
 using Microsoft.AspNetCore;
 using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.HttpOverrides;
+using TrakX.Identity.Api.Security;
 using Microsoft.AspNetCore.Identity;
 using OpenIddict.Abstractions;
 using OpenIddict.Server.AspNetCore;
-using TrakX.Identity.Api.Compatibility;
 using TrakX.Identity.Infrastructure;
 using TrakX.Identity.Infrastructure.Persistence;
 using TrakX.Identity.Infrastructure.Seeding;
@@ -16,14 +17,11 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddIdentityInfrastructure(builder.Configuration);
 builder.Services.AddAuthentication();
 builder.Services.AddAuthorization();
-builder.Services.Configure<LegacyAuthOptions>(builder.Configuration.GetSection("Identity:LegacyAuth"));
-builder.Services.PostConfigure<LegacyAuthOptions>(o =>
-{
-    if (builder.Configuration["Identity:LegacyAuth:SecureCookies"] is null)
-        o.SecureCookies = !builder.Environment.IsDevelopment();
-});
+builder.Services.AddOptions<AuthThrottleOptions>()
+    .Bind(builder.Configuration.GetSection("Identity:RateLimit"))
+    .ValidateDataAnnotations()
+    .ValidateOnStart();
 
-var tokenOptions = builder.Configuration.GetSection("Identity:Tokens");
 builder.Services.AddOpenIddict()
     .AddServer(server =>
     {
@@ -32,8 +30,8 @@ builder.Services.AddOpenIddict()
         server.AllowPasswordFlow().AllowRefreshTokenFlow();
         server.RegisterScopes(Scopes.Email, Scopes.Roles, Scopes.OfflineAccess);
 
-        server.SetAccessTokenLifetime(TimeSpan.FromMinutes(tokenOptions.GetValue("AccessTokenMinutes", 15)));
-        server.SetRefreshTokenLifetime(TimeSpan.FromDays(tokenOptions.GetValue("RefreshTokenDays", 30)));
+        server.SetAccessTokenLifetime(TimeSpan.FromMinutes(builder.Configuration.GetRequired<int>("Identity:Tokens:AccessTokenMinutes")));
+        server.SetRefreshTokenLifetime(TimeSpan.FromDays(builder.Configuration.GetRequired<int>("Identity:Tokens:RefreshTokenDays")));
 
         if (builder.Configuration["Identity:Issuer"] is { Length: > 0 } issuer)
             server.SetIssuer(new Uri(issuer));
@@ -65,14 +63,19 @@ builder.Services.AddOpenIddict()
 
 var app = builder.Build();
 
-if (app.Configuration.GetValue("Identity:ApplyMigrationsOnStartup", app.Environment.IsDevelopment()))
+if (app.Configuration.GetRequired<bool>("Identity:ApplyMigrationsOnStartup"))
 {
     using var scope = app.Services.CreateScope();
     await scope.ServiceProvider.GetRequiredService<IdentitySeeder>().MigrateAndSeedAsync(CancellationToken.None);
 }
 
-app.UseMiddleware<LegacyAuthMiddleware>();
-app.UseRouting(); // explicit so routing happens after the legacy path rewrite
+if (app.Configuration.GetRequired<bool>("Identity:UseForwardedHeaders"))
+{
+    // Only enable behind a trusted reverse proxy; otherwise clients could spoof X-Forwarded-For and dodge the IP limit.
+    app.UseForwardedHeaders(new ForwardedHeadersOptions { ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto });
+}
+
+app.UseMiddleware<AuthThrottleMiddleware>();
 app.UseAuthentication();
 app.UseAuthorization();
 
@@ -90,10 +93,15 @@ static async Task<IResult> HandleTokenAsync(HttpContext context, UserManager<App
     {
         var user = await users.FindByNameAsync(request.Username!) ?? await users.FindByEmailAsync(request.Username!);
         if (user is null)
+        {
+            // Spend the same hashing time as a real check so response timing doesn't reveal which usernames exist.
+            users.PasswordHasher.HashPassword(new ApplicationUser(), request.Password!);
             return Rejected(Errors.InvalidGrant, "The username or password is invalid.");
+        }
 
+        // Same message as a wrong password, so a locked account can't be told apart from a bad credential.
         if (await users.IsLockedOutAsync(user))
-            return Rejected(Errors.InvalidGrant, "The account is temporarily locked.");
+            return Rejected(Errors.InvalidGrant, "The username or password is invalid.");
 
         if (!await users.CheckPasswordAsync(user, request.Password!))
         {

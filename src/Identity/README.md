@@ -27,8 +27,14 @@ curl -X POST localhost:5155/connect/token -d grant_type=password -d client_id=tr
 - Development signing keys are ephemeral (tokens die on restart). Outside Development, `Identity:SigningCertificatePath` and `Identity:EncryptionCertificatePath` (PKCS#12, plus `...Password`) are required or startup fails.
 - Token lifetimes are placeholders (`Identity:Tokens:AccessTokenMinutes` 15, `RefreshTokenDays` 30) until the current system's values are known.
 - Tests (`dotnet test tests/TrakX.Identity.Tests`) start a throwaway PostgreSQL container, so Docker must be running.
-- Legacy Mobile API auth routes are served by Identity (`Compatibility/LegacyAuthMiddleware.cs`), translating onto the OpenIddict endpoints: `POST /mobile/auth/login` (JSON `username`, `password`, `rememberMe`), `POST /mobile/auth/refresh` (refresh cookie, rotates the token), `POST /mobile/auth/logout` (revokes the refresh token, clears cookies). Responses use the `ApiResponse` envelope with `AuthResponse` data. In production route `/mobile/auth/*` to Identity at the reverse proxy.
-- **Assumptions, unconfirmed against the live system:** cookie names (`access_token`, `refresh_token`; configurable under `Identity:LegacyAuth`), cookie flags (HttpOnly, SameSite=Lax, refresh cookie path `/mobile/auth`), `expiresIn` as ISO duration, `refreshTokenExpiresIn` as whole days, 401 for failures, and `rememberMe` currently has no effect.
+- Standard OAuth 2.0 URLs only (the old `/mobile/auth/*` routes were removed by decision): login = `POST /connect/token` with `grant_type=password`; refresh = `POST /connect/token` with `grant_type=refresh_token` (rotates the token); logout = `POST /connect/revoke` with `token=<refresh token>&client_id=trakx-mobile` (RFC 7009). All are form-encoded. Tokens are returned in the JSON body, no cookies. Existing Flutter clients calling `/mobile/auth/*` must be changed (approved).
 - Not done yet: roles/claims parity and user migration.
+
+## Rate limiting and brute-force protection
+
+- `POST /connect/token` and `/connect/revoke` are rate limited (sliding window) per client IP and, for password grants, per username. Excess requests get `429` with `Retry-After` and `{"error":"too_many_requests"}`.
+- Settings (`Identity:RateLimit:*`, defaults are unmeasured placeholders): `IpPermitLimit` 20 / `IpWindowSeconds` 60, `UsernamePermitLimit` 10 / `UsernameWindowSeconds` 300.
+- Account lockout: 5 failed passwords lock the account for 15 minutes. A locked account, a wrong password and an unknown user all return the same `invalid_grant` message, and unknown users incur a dummy password hash so response times match.
+- Limits are in-memory per instance. Behind a reverse proxy set `Identity:UseForwardedHeaders=true` only for a trusted proxy, otherwise `X-Forwarded-For` can be spoofed to dodge the IP limit. Multi-instance deployments need a shared limiter (not built).
 
 Design and compatibility constraints: [docs/architecture.md](../../docs/architecture.md).
