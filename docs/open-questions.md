@@ -30,6 +30,12 @@ Do not guess these. Obtain them or label any assumption clearly.
 - `entityType` (`all`, `USER`, `VEHICLE`, `DEVICE`) implies a recycle bin / soft delete: which endpoints use it, and what are the restore and retention rules?
 - Search covers device `imei`, `simNumber`, `firmwareVersion`, so the device table holds these. The full schema is still needed.
 
+## Identity (independent service)
+- Existing JWT details to preserve: signing algorithm, claim names, access/refresh lifetimes, cookie names and flags, refresh rotation/revocation.
+- Password hash format and how existing users migrate into the `identity` schema.
+- Who owns roles and the user hierarchy (`HIERARCHY` / `CREATED_BY` view modes): Identity or Platform? The recommendation is Platform, with Identity holding only credentials and sessions.
+- Should `/mobile/auth/*` stay served at the same URL by the Platform (delegating to Identity) or be routed by a reverse proxy?
+
 ## Clients
 19. Flutter Mobile and Web source: real API usage and workflows (authoritative together with the spec).
 

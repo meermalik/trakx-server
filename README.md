@@ -1,12 +1,22 @@
 # trakx-server
 
-Server backend for TrakX, a GPS fleet-tracking product (target: C# / ASP.NET Core / .NET 10, PostgreSQL + PostGIS, Azure). The solution file is [TrakX.sln](TrakX.sln); no source projects exist yet.
+Server backend for TrakX, a GPS fleet-tracking product (target: C# / ASP.NET Core / .NET 10, PostgreSQL + PostGIS, Azure). The solution is [TrakX.sln](TrakX.sln).
 
-**Status:** discovery. No application code has been written. Do not make broad code changes until the compatibility and gap assessment is approved.
+**Status:** discovery plus an empty, building solution scaffold (no business logic). Layout, dependency rules and the "add a new GPS device" guide: [docs/architecture.md](docs/architecture.md). Do not make broad code changes until the compatibility and gap assessment is approved.
+
+Build: `dotnet build TrakX.sln`
+
+| Folder | Contents |
+|---|---|
+| [src/Identity](src/Identity/README.md) | Independent identity service (own deployable and DB schema) |
+| [src/Platform](src/Platform/README.md) | Fleet Domain/Application/Infrastructure, Api, Gateway, Worker |
+| [src/Devices](src/Devices/README.md) | Pluggable GPS protocol libraries |
+| `tests/` | Identity, Api and Devices test projects |
 
 ## Read this first (developers and AI assistants)
 
 1. [.github/copilot-instructions.md](.github/copilot-instructions.md): project rules, architecture, priorities. Source of truth.
+1a. [docs/architecture.md](docs/architecture.md): solution layout, dependency rules, Identity independence, adding device protocols.
 2. [docs/api/mobile-api-inventory.md](docs/api/mobile-api-inventory.md): the existing Mobile API (38 paths) that must stay compatible. Raw spec snapshot: [docs/api/mobile-openapi.json](docs/api/mobile-openapi.json) (live: `https://api.trakxgps.com/v3/api-docs/Mobile`).
 3. [docs/protocols/README.md](docs/protocols/README.md): GPS device protocols and cross-cutting rules for ingesting data.
 4. [docs/open-questions.md](docs/open-questions.md): what is unknown. Do not guess; ask or label assumptions.

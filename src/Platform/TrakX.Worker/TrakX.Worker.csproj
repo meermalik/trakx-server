@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk.Worker">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UserSecretsId>dotnet-TrakX.Worker-d7cc5985-46ba-4045-a3ae-cea1adb285cd</UserSecretsId>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.Hosting" Version="10.0.12" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\TrakX.Application\TrakX.Application.csproj" />
+    <ProjectReference Include="..\TrakX.Infrastructure\TrakX.Infrastructure.csproj" />
+  </ItemGroup>
+</Project>
