@@ -1,0 +1,78 @@
+using System.Net;
+using System.Net.Http.Json;
+using System.Text.Json;
+using Microsoft.AspNetCore.Mvc.Testing;
+using Testcontainers.PostgreSql;
+
+namespace TrakX.Identity.Tests;
+
+/// <summary>Boots Identity against a throwaway PostgreSQL container (requires Docker).</summary>
+public sealed class IdentityApiFixture : IAsyncLifetime
+{
+    public const string Email = "tester@trakx.local";
+    public const string Password = "Correct-Horse-9!";
+
+    private readonly PostgreSqlContainer _db = new PostgreSqlBuilder("postgres:17-bookworm").Build();
+    private WebApplicationFactory<Program>? _factory;
+
+    public HttpClient Client { get; private set; } = null!;
+
+    public async Task InitializeAsync()
+    {
+        await _db.StartAsync();
+        // Environment variables are read by the minimal-hosting Program before the factory can override anything.
+        Environment.SetEnvironmentVariable("ConnectionStrings__Identity", _db.GetConnectionString());
+        Environment.SetEnvironmentVariable("Identity__Seed__AdminEmail", Email);
+        Environment.SetEnvironmentVariable("Identity__Seed__AdminPassword", Password);
+        _factory = new WebApplicationFactory<Program>();
+        Client = _factory.CreateClient();
+    }
+
+    public async Task DisposeAsync()
+    {
+        Client?.Dispose();
+        if (_factory is not null) await _factory.DisposeAsync();
+        await _db.DisposeAsync();
+    }
+}
+
+public sealed class TokenEndpointTests(IdentityApiFixture api) : IClassFixture<IdentityApiFixture>
+{
+    private static FormUrlEncodedContent Form(params (string, string)[] fields) =>
+        new(fields.Select(f => new KeyValuePair<string, string>(f.Item1, f.Item2)));
+
+    private Task<HttpResponseMessage> PasswordLoginAsync(string password) =>
+        api.Client.PostAsync("/connect/token", Form(
+            ("grant_type", "password"), ("client_id", "trakx-mobile"),
+            ("username", IdentityApiFixture.Email), ("password", password), ("scope", "offline_access")));
+
+    [Fact]
+    public async Task Password_login_returns_signed_jwt_and_refresh_token_that_can_be_redeemed()
+    {
+        var login = await PasswordLoginAsync(IdentityApiFixture.Password);
+        Assert.Equal(HttpStatusCode.OK, login.StatusCode);
+        var body = await login.Content.ReadFromJsonAsync<JsonElement>();
+        Assert.Equal(3, body.GetProperty("access_token").GetString()!.Split('.').Length); // JWS, not an encrypted JWE
+
+        var refresh = await api.Client.PostAsync("/connect/token", Form(
+            ("grant_type", "refresh_token"), ("client_id", "trakx-mobile"),
+            ("refresh_token", body.GetProperty("refresh_token").GetString()!)));
+        Assert.Equal(HttpStatusCode.OK, refresh.StatusCode);
+    }
+
+    [Fact]
+    public async Task Wrong_password_is_rejected_with_invalid_grant()
+    {
+        var response = await PasswordLoginAsync("not-the-password");
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        var body = await response.Content.ReadFromJsonAsync<JsonElement>();
+        Assert.Equal("invalid_grant", body.GetProperty("error").GetString());
+    }
+
+    [Fact]
+    public async Task Jwks_endpoint_publishes_a_signing_key()
+    {
+        var jwks = await api.Client.GetFromJsonAsync<JsonElement>("/.well-known/jwks");
+        Assert.True(jwks.GetProperty("keys").GetArrayLength() >= 1);
+    }
+}
