@@ -1,0 +1,3667 @@
+{
+  "openapi" : "3.1.0",
+  "info" : {
+    "title" : "Fleet Management API",
+    "description" : "REST API for managing users, vehicles, devices, and diagnostics.\nSecured using JWT Bearer Authentication.\n",
+    "contact" : {
+      "name" : "Fleet Management Support",
+      "url" : "https://trakxgps.com",
+      "email" : "info@trakx.com"
+    },
+    "license" : {
+      "name" : "Apache License 2.0",
+      "url" : "https://www.apache.org/licenses/LICENSE-2.0.html"
+    },
+    "version" : "v1"
+  },
+  "servers" : [ {
+    "url" : "/",
+    "description" : "Default Server (Dynamically Configured)"
+  } ],
+  "security" : [ {
+    "bearerAuth" : [ ]
+  } ],
+  "tags" : [ {
+    "name" : "User Management",
+    "description" : "Mobile APIs for user management"
+  }, {
+    "name" : "YouTube Video Viewer",
+    "description" : "YouTube Video Viewer operations"
+  }, {
+    "name" : "Cloudinary Management",
+    "description" : "APIs for managing cloudinary in the fleet management system"
+  }, {
+    "name" : "Vehicle Commands",
+    "description" : "APIs for sending commands to vehicles"
+  }, {
+    "name" : "Auth Management",
+    "description" : "Authentication and token lifecycle APIs"
+  }, {
+    "name" : "Geofence Management",
+    "description" : "APIs for managing geofences in the fleet management system"
+  }, {
+    "name" : "Vehicle Management",
+    "description" : "APIs for managing vehicles in the fleet management system"
+  }, {
+    "name" : "System Types",
+    "description" : "All system enum / master data APIs"
+  }, {
+    "name" : "Driver Management",
+    "description" : "APIs for managing drivers in the fleet management system"
+  }, {
+    "name" : "Device FCM Management",
+    "description" : "Mobile device FCM token management"
+  }, {
+    "name" : "SSE",
+    "description" : "Endpoints for real-time data streaming (SSE)"
+  }, {
+    "name" : "Reports",
+    "description" : "APIs for vehicle activity reports"
+  } ],
+  "paths" : {
+    "/mobile/geofences/{geofenceId}" : {
+      "get" : {
+        "tags" : [ "Geofence Management" ],
+        "summary" : "Get geofence",
+        "description" : "Get geofence details by geofence ID",
+        "operationId" : "getGeofence",
+        "parameters" : [ {
+          "name" : "geofenceId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseGeofenceDetailResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put" : {
+        "tags" : [ "Geofence Management" ],
+        "summary" : "Update geofence",
+        "description" : "Update geofence details or assigned vehicles",
+        "operationId" : "updateGeofence",
+        "parameters" : [ {
+          "name" : "geofenceId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/GeofenceRequestDto"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseObject"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete" : {
+        "tags" : [ "Geofence Management" ],
+        "summary" : "Delete geofence",
+        "description" : "Delete a geofence permanently",
+        "operationId" : "deleteGeofence",
+        "parameters" : [ {
+          "name" : "geofenceId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseObject"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/mobile/drivers/{driverId}" : {
+      "get" : {
+        "tags" : [ "Driver Management" ],
+        "summary" : "Get driver by ID",
+        "description" : "Retrieve a driver by ID",
+        "operationId" : "getDriverById",
+        "parameters" : [ {
+          "name" : "driverId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseDriverResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put" : {
+        "tags" : [ "Driver Management" ],
+        "summary" : "Update driver",
+        "description" : "Update a driver by ID",
+        "operationId" : "updateDriver",
+        "parameters" : [ {
+          "name" : "driverId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/DriverRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseDriverResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/mobile/vehicles/{vehicleId}/gps-certificates/preview" : {
+      "post" : {
+        "tags" : [ "Vehicle Management" ],
+        "summary" : "Generate preview GPS certificate",
+        "description" : "Generate preview GPS certificate",
+        "operationId" : "previewCertificate",
+        "parameters" : [ {
+          "name" : "vehicleId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CertificateRequestDto"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "text/html" : {
+                "schema" : {
+                  "type" : "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/mobile/vehicles/{vehicleId}/driver" : {
+      "post" : {
+        "tags" : [ "Vehicle Management" ],
+        "summary" : "Assign driver to vehicle",
+        "description" : "Assign driver to vehicle",
+        "operationId" : "assignDriverToVehicle",
+        "parameters" : [ {
+          "name" : "vehicleId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/DriverAssignmentRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseObject"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete" : {
+        "tags" : [ "Vehicle Management" ],
+        "summary" : "Unassign driver from vehicle",
+        "description" : "Unassign driver from vehicle",
+        "operationId" : "unassignDriverFromVehicle",
+        "parameters" : [ {
+          "name" : "vehicleId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseObject"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/mobile/vehicles/snapshot" : {
+      "post" : {
+        "tags" : [ "Vehicle Management" ],
+        "summary" : "Snapshot vehicles",
+        "description" : "Retrieve a list of vehicles with optional filters",
+        "operationId" : "getSnapshotVehicle",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/VehicleMobileSnapshotRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseMobileVehicleLiveResponseDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/mobile/vehicles/my-live" : {
+      "post" : {
+        "tags" : [ "Vehicle Management" ],
+        "summary" : "List vehicles",
+        "description" : "Retrieve a list of vehicles with live telemetry",
+        "operationId" : "getMyLiveVehicles",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PaginationListRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseMobileVehicleLiveResponseDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/mobile/vehicles/live-map" : {
+      "post" : {
+        "tags" : [ "Vehicle Management" ],
+        "summary" : "Live map",
+        "description" : "Retrieve a list of vehicles with live telemetry",
+        "operationId" : "getLiveMap",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/LiveMapRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListMapVehicleDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/mobile/reports/{reportType}" : {
+      "post" : {
+        "tags" : [ "Reports" ],
+        "summary" : "Generate report",
+        "description" : "Generate a paginated vehicle report by report type",
+        "operationId" : "generateReport",
+        "parameters" : [ {
+          "name" : "reportType",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/VehicleReportRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseReportResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/mobile/geofences" : {
+      "get" : {
+        "tags" : [ "Geofence Management" ],
+        "summary" : "List geofences",
+        "description" : "List geofences accessible to the current user",
+        "operationId" : "listGeofences",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListGeofenceListResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post" : {
+        "tags" : [ "Geofence Management" ],
+        "summary" : "Create geofence",
+        "description" : "Create a geofence and assign it to selected vehicles",
+        "operationId" : "createGeofence",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/GeofenceRequestDto"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseUUID"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/mobile/fcm-tokens/register" : {
+      "post" : {
+        "tags" : [ "Device FCM Management" ],
+        "summary" : "Register or update FCM token",
+        "description" : "Registers or updates mobile device FCM token",
+        "operationId" : "registerToken",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/DeviceTokenRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseString"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/mobile/drivers" : {
+      "post" : {
+        "tags" : [ "Driver Management" ],
+        "summary" : "Create driver",
+        "description" : "Create a new driver",
+        "operationId" : "createDriver",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/DriverRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseDriverResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/mobile/drivers/search" : {
+      "post" : {
+        "tags" : [ "Driver Management" ],
+        "summary" : "List drivers",
+        "description" : "Retrieve a paginated list of drivers with optional filters",
+        "operationId" : "getAllDrivers",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PaginationListRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListDriverResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/mobile/auth/refresh" : {
+      "post" : {
+        "tags" : [ "Auth Management" ],
+        "summary" : "Refresh access token",
+        "description" : "Rotate refresh token and issue new access token",
+        "operationId" : "refresh",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseAuthResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/mobile/auth/logout" : {
+      "post" : {
+        "tags" : [ "Auth Management" ],
+        "summary" : "Logout",
+        "description" : "Revoke refresh token and clear cookies",
+        "operationId" : "logout",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseAuthResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/mobile/auth/login" : {
+      "post" : {
+        "tags" : [ "Auth Management" ],
+        "summary" : "User Login",
+        "description" : "Authenticate user and set JWT & refresh token cookies",
+        "operationId" : "login",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/LoginRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseAuthResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/mobile/vehicles/{vehicleId}/parking-alarm" : {
+      "patch" : {
+        "tags" : [ "Vehicle Management" ],
+        "summary" : "Update parking alarm",
+        "description" : "Explicitly enable or disable parking alarm",
+        "operationId" : "updateParkingAlarm",
+        "parameters" : [ {
+          "name" : "vehicleId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ParkingAlarmRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseObject"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/mobile/vehicles/{vehicleId}/mileage" : {
+      "patch" : {
+        "tags" : [ "Vehicle Management" ],
+        "summary" : "Update vehicle mileage",
+        "description" : "Add or update vehicle fuel mileage by ID",
+        "operationId" : "updateVehicleMileage",
+        "parameters" : [ {
+          "name" : "vehicleId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/VehicleMileageRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseObject"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/mobile/vehicles/alert-settings" : {
+      "patch" : {
+        "tags" : [ "Vehicle Management" ],
+        "summary" : "Update alert settings",
+        "description" : "Update alert configuration for multiple vehicles",
+        "operationId" : "updateSettings",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/VehicleAlertSettingsRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseObject"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/mobile/users/reset-password" : {
+      "patch" : {
+        "tags" : [ "User Management" ],
+        "summary" : "Reset password for current user",
+        "description" : "Reset password for the current user",
+        "operationId" : "resetPassword",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/UserResetPassword"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseObject"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/mobile/users/profile" : {
+      "get" : {
+        "tags" : [ "User Management" ],
+        "summary" : "Get user profile",
+        "description" : "Retrieve simplified profile details for mobile app",
+        "operationId" : "getProfile",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseMobileUserProfileResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch" : {
+        "tags" : [ "User Management" ],
+        "summary" : "Update user profile",
+        "description" : "Update profile details for mobile app",
+        "operationId" : "updateProfile",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/MobileUserProfileRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseObject"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/mobile/users/notifications/mute" : {
+      "get" : {
+        "tags" : [ "User Management" ],
+        "summary" : "Get user mute notifications",
+        "description" : "Retrieve mute notifications for the current user",
+        "operationId" : "getMuteNotifications",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseUserMuteNotificationDto"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch" : {
+        "tags" : [ "User Management" ],
+        "summary" : "Mute notifications for current user",
+        "description" : "Mute notifications for the current user",
+        "operationId" : "muteNotifications",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/UserMuteNotificationDto"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseObject"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/mobile/geofences/{geofenceId}/toggle-active" : {
+      "patch" : {
+        "tags" : [ "Geofence Management" ],
+        "summary" : "Toggle active",
+        "description" : "Geofence active toggle ",
+        "operationId" : "toggleActive",
+        "parameters" : [ {
+          "name" : "geofenceId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/VehicleGeofenceActiveDto"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseObject"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/mobile/command/{vehicleId}/engine-lock" : {
+      "patch" : {
+        "tags" : [ "Vehicle Commands" ],
+        "summary" : "Trigger engine lock/unlock",
+        "description" : "Sends a command to the device service to enable or disable engine lock",
+        "operationId" : "triggerEngineLock",
+        "parameters" : [ {
+          "name" : "vehicleId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/EngineLockRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseObject"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/stream/telemetry/{vehicleId}" : {
+      "get" : {
+        "tags" : [ "SSE" ],
+        "summary" : "Real-time Telemetry Stream (SSE)",
+        "description" : "Streams real-time device telemetry updates using Server-Sent Events (SSE).\n\n⚠️ This is a continuous stream.\nSwagger UI cannot display live streaming data.\n\nUse via:\n- Browser EventSource\n- Frontend application\n- curl -N\n",
+        "operationId" : "streamVehicleTelemetry",
+        "parameters" : [ {
+          "name" : "vehicleId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "text/event-stream" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/ServerSentEventTelemetryStreamResponse"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/mobile/videos" : {
+      "get" : {
+        "tags" : [ "YouTube Video Viewer" ],
+        "summary" : "Get all YouTube Videos",
+        "description" : "Retrieve a list of all YouTube videos",
+        "operationId" : "getAllVideos",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListYouTubeVideoResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/mobile/vehicles/{vehicleId}/trips" : {
+      "get" : {
+        "tags" : [ "Vehicle Management" ],
+        "summary" : "Get vehicle trip history",
+        "description" : "Retrieve paginated trip history for a vehicle within a time range",
+        "operationId" : "getVehicleTrips",
+        "parameters" : [ {
+          "name" : "vehicleId",
+          "in" : "path",
+          "description" : "Vehicle UUID",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "request",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "$ref" : "#/components/schemas/VehicleTripRequest"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVehicleTripResponseDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/mobile/vehicles/{vehicleId}/gps-details" : {
+      "get" : {
+        "tags" : [ "Vehicle Management" ],
+        "summary" : "Get vehicle GPS details",
+        "description" : "Retrieve vehicle GPS details by license plate number",
+        "operationId" : "getVehicleGpsDetails",
+        "parameters" : [ {
+          "name" : "vehicleId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVehicleGpsDetailsResponseDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/mobile/vehicles/{vehicleId}/alert-settings" : {
+      "get" : {
+        "tags" : [ "Vehicle Management" ],
+        "summary" : "Get alert settings",
+        "description" : "Get configured alert settings for a vehicle",
+        "operationId" : "getSettings",
+        "parameters" : [ {
+          "name" : "vehicleId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVehicleAlertSettingsResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/mobile/vehicles/my" : {
+      "get" : {
+        "tags" : [ "Vehicle Management" ],
+        "summary" : "Get my vehicles",
+        "description" : "Retrieve current user's vehicles",
+        "operationId" : "getVehicles",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseUserVehicleResponseDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/mobile/users/subscriptions" : {
+      "get" : {
+        "tags" : [ "User Management" ],
+        "summary" : "Get user subscriptions",
+        "description" : "Retrieve subscriptions assigned to the user",
+        "operationId" : "getSubscriptions",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseUserSubscriptionResponseDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/mobile/types/report-types" : {
+      "get" : {
+        "tags" : [ "System Types" ],
+        "summary" : "Get all report types",
+        "description" : "Retrieve all available report types",
+        "operationId" : "getAllReportTypes",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListReportTypeResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/mobile/types/geofence-types" : {
+      "get" : {
+        "tags" : [ "System Types" ],
+        "summary" : "Get all geofence types",
+        "description" : "Retrieve all available geofence types",
+        "operationId" : "getAllGeofenceTypes",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListGeofenceTypeResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/mobile/types/geofence-location-types" : {
+      "get" : {
+        "tags" : [ "System Types" ],
+        "summary" : "Get all geofence location types",
+        "description" : "Retrieve all available geofence location types",
+        "operationId" : "getAllGeofenceLocationTypes",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListGeofenceLocationTypeResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/mobile/types/alert-types" : {
+      "get" : {
+        "tags" : [ "System Types" ],
+        "summary" : "Get all alert types",
+        "description" : "Retrieve all available alert types",
+        "operationId" : "getAllAlertTypes",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListAlertTypeResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/mobile/types/address-types" : {
+      "get" : {
+        "tags" : [ "System Types" ],
+        "summary" : "Get all address types",
+        "description" : "Retrieve all available address types",
+        "operationId" : "getAllAddressTypes",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListAddressTypeResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/mobile/cloudinary/signature" : {
+      "get" : {
+        "tags" : [ "Cloudinary Management" ],
+        "operationId" : "getSignature",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "object",
+                  "additionalProperties" : { }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/mobile/fcm-tokens/unregister" : {
+      "delete" : {
+        "tags" : [ "Device FCM Management" ],
+        "summary" : "Unregister / Delete device FCM token",
+        "description" : "Unregisters / Deletes device FCM token",
+        "operationId" : "unregisterToken",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/DeviceTokenRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseString"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/mobile/drivers/{driverId}/hard" : {
+      "delete" : {
+        "tags" : [ "Driver Management" ],
+        "summary" : "Permanently delete driver",
+        "description" : "Permanently delete a driver by ID",
+        "operationId" : "hardDeleteDriver",
+        "parameters" : [ {
+          "name" : "driverId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseObject"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components" : {
+    "schemas" : {
+      "GeoPointDto" : {
+        "type" : "object",
+        "description" : "Geographic coordinate point",
+        "properties" : {
+          "lat" : {
+            "type" : "number",
+            "format" : "double",
+            "description" : "Latitude",
+            "example" : 31.631245,
+            "maximum" : 90.0,
+            "minimum" : -90.0
+          },
+          "lon" : {
+            "type" : "number",
+            "format" : "double",
+            "description" : "Longitude",
+            "example" : 75.704912,
+            "maximum" : 180.0,
+            "minimum" : -180.0
+          }
+        },
+        "required" : [ "lat", "lon" ]
+      },
+      "GeofenceGeometryDto" : {
+        "type" : "object",
+        "description" : "Geofence geometry definition",
+        "properties" : {
+          "center" : {
+            "$ref" : "#/components/schemas/GeoPointDto",
+            "description" : "Center point for circle geofence"
+          },
+          "radiusMeters" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Radius in meters (only for CIRCLE)",
+            "example" : 1325,
+            "minimum" : 1
+          },
+          "polygon" : {
+            "type" : "array",
+            "description" : "Polygon points (only for POLYGON)",
+            "items" : {
+              "$ref" : "#/components/schemas/GeoPointDto"
+            }
+          }
+        }
+      },
+      "GeofenceRequestDto" : {
+        "type" : "object",
+        "description" : "Request payload for creating or updating a geofence",
+        "properties" : {
+          "name" : {
+            "type" : "string",
+            "description" : "Human-readable name of the geofence",
+            "example" : "Dream City Toll Plaza",
+            "maxLength" : 120,
+            "minLength" : 0
+          },
+          "geofenceType" : {
+            "type" : "string",
+            "description" : "Type of geofence geometry",
+            "enum" : [ "CIRCLE", "POLYGON" ],
+            "example" : "CIRCLE"
+          },
+          "locationType" : {
+            "type" : "string",
+            "description" : "Business classification of geofence",
+            "enum" : [ "TOLL", "WAREHOUSE", "LOADING", "UNLOADING", "PETROL_PUMP", "MAINTENANCE", "PARKING", "YARD", "CUSTOM" ],
+            "example" : "TOLL"
+          },
+          "geometry" : {
+            "$ref" : "#/components/schemas/GeofenceGeometryDto",
+            "description" : "Geometry definition for the geofence"
+          },
+          "vehicleIds" : {
+            "type" : "array",
+            "description" : "List of vehicle IDs this geofence applies to",
+            "example" : [ "2f3b98d5-6f49-4f1e-9a76-12aeea2fda21" ],
+            "items" : {
+              "type" : "string",
+              "format" : "uuid"
+            },
+            "minItems" : 1
+          }
+        },
+        "required" : [ "geofenceType", "geometry", "locationType", "name", "vehicleIds" ]
+      },
+      "ApiResponseObject" : {
+        "type" : "object",
+        "properties" : {
+          "success" : {
+            "type" : "boolean"
+          },
+          "message" : {
+            "type" : "string"
+          },
+          "data" : { },
+          "errors" : {
+            "type" : "array",
+            "items" : { }
+          },
+          "meta" : { }
+        }
+      },
+      "DriverRequest" : {
+        "type" : "object",
+        "description" : "Request payload for creating or updating a driver",
+        "properties" : {
+          "fullName" : {
+            "type" : "string",
+            "description" : "Full name of the driver",
+            "example" : "Ramesh Kumar",
+            "maxLength" : 100,
+            "minLength" : 0
+          },
+          "phoneNumber" : {
+            "type" : "string",
+            "description" : "Primary contact number of the driver",
+            "example" : 9876543210,
+            "maxLength" : 20,
+            "minLength" : 0
+          },
+          "licenseNumber" : {
+            "type" : "string",
+            "description" : "Driving license number",
+            "example" : "DL-14-2022-1234567",
+            "maxLength" : 50,
+            "minLength" : 0
+          },
+          "licenseExpiryDate" : {
+            "type" : "string",
+            "format" : "date",
+            "description" : "Expiration date of the driving license",
+            "example" : "2030-12-31"
+          },
+          "licenseType" : {
+            "type" : "string",
+            "description" : "Type of driving license held by the driver",
+            "enum" : [ "LMV", "LMV_TRANSPORT", "HMV", "TRANSPORT", "TRACTOR", "OTHER" ],
+            "example" : "HMV"
+          },
+          "driverImageUrl" : {
+            "type" : "string",
+            "description" : "URL of the driver's profile image",
+            "example" : "https://res.cloudinary.com/dnhvlqc1n/image/upload/v1726733799/f5396be4-cc06-45eb-8978-78ec3905d475.jpg",
+            "maxLength" : 255,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "fullName", "phoneNumber" ]
+      },
+      "ApiResponseDriverResponse" : {
+        "type" : "object",
+        "properties" : {
+          "success" : {
+            "type" : "boolean"
+          },
+          "message" : {
+            "type" : "string"
+          },
+          "data" : {
+            "$ref" : "#/components/schemas/DriverResponse"
+          },
+          "errors" : {
+            "type" : "array",
+            "items" : { }
+          },
+          "meta" : { }
+        }
+      },
+      "DriverResponse" : {
+        "type" : "object",
+        "description" : "Response DTO containing driver details",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "Unique identifier of the driver",
+            "example" : "a1b2c3d4-e5f6-7g8h-9i0j-k1l2m3n4o5p6"
+          },
+          "fullName" : {
+            "type" : "string",
+            "description" : "Full name of the driver",
+            "example" : "Ramesh Kumar"
+          },
+          "phoneNumber" : {
+            "type" : "string",
+            "description" : "Primary contact number of the driver",
+            "example" : 9876543210
+          },
+          "licenseNumber" : {
+            "type" : "string",
+            "description" : "Driving license number",
+            "example" : "DL-14-2022-1234567"
+          },
+          "licenseExpiryDate" : {
+            "type" : "string",
+            "format" : "date",
+            "description" : "Expiration date of the driving license",
+            "example" : "2030-12-31"
+          },
+          "licenseType" : {
+            "type" : "string",
+            "description" : "Type of driving license held by the driver",
+            "enum" : [ "LMV", "LMV_TRANSPORT", "HMV", "TRANSPORT", "TRACTOR", "OTHER" ],
+            "example" : "HMV"
+          },
+          "driverImageUrl" : {
+            "type" : "string",
+            "description" : "URL of the driver's profile image",
+            "example" : "https://example.com/driver.jpg"
+          },
+          "assignedVehiclePlate" : {
+            "type" : "string",
+            "description" : "License plate of the currently assigned vehicle",
+            "example" : "PB05 AB 1234"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time",
+            "description" : "Timestamp when the driver was created"
+          },
+          "updatedAt" : {
+            "type" : "string",
+            "format" : "date-time",
+            "description" : "Timestamp when the driver was last updated"
+          }
+        }
+      },
+      "CertificateRequestDto" : {
+        "type" : "object",
+        "description" : "Request DTO for generating GPS Fitment Certificate",
+        "properties" : {
+          "clientName" : {
+            "type" : "string",
+            "description" : "Client full name",
+            "example" : "Manpreet Singh",
+            "minLength" : 1
+          },
+          "clientPhoneNo" : {
+            "type" : "string",
+            "description" : "Client phone number",
+            "example" : 9876543210
+          },
+          "address" : {
+            "type" : "string",
+            "description" : "Client address",
+            "example" : 123
+          },
+          "engineNo" : {
+            "type" : "string",
+            "description" : "Engine number of the vehicle",
+            "example" : "ENG123456789"
+          },
+          "chassisNo" : {
+            "type" : "string",
+            "description" : "Chassis number of the vehicle",
+            "example" : "CHS987654321"
+          }
+        },
+        "required" : [ "clientName" ]
+      },
+      "DriverAssignmentRequest" : {
+        "type" : "object",
+        "description" : "Request payload for assigning a driver to a vehicle",
+        "properties" : {
+          "driverId" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "ID of the driver to be assigned",
+            "example" : "a1b2c3d4-e5f6-7g8h-9i0j-k1l2m3n4o5p6"
+          },
+          "force" : {
+            "type" : "boolean",
+            "description" : "Force assignment even if driver is already assigned to another vehicle (will unassign from old)",
+            "example" : false
+          }
+        },
+        "required" : [ "driverId" ]
+      },
+      "VehicleMobileSnapshotRequest" : {
+        "type" : "object",
+        "description" : "Vehicle snapshot request",
+        "properties" : {
+          "vehicleIds" : {
+            "type" : "array",
+            "description" : "List of vehicle IDs",
+            "example" : [ "123e4567-e89b-12d3-a456-426614174000", "123e4567-e89b-12d3-a456-426614174001" ],
+            "items" : {
+              "type" : "string",
+              "format" : "uuid"
+            }
+          }
+        },
+        "required" : [ "vehicleIds" ]
+      },
+      "ApiResponseMobileVehicleLiveResponseDto" : {
+        "type" : "object",
+        "properties" : {
+          "success" : {
+            "type" : "boolean"
+          },
+          "message" : {
+            "type" : "string"
+          },
+          "data" : {
+            "$ref" : "#/components/schemas/MobileVehicleLiveResponseDto"
+          },
+          "errors" : {
+            "type" : "array",
+            "items" : { }
+          },
+          "meta" : { }
+        }
+      },
+      "Battery" : {
+        "type" : "object",
+        "properties" : {
+          "percentage" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "voltage" : {
+            "type" : "number",
+            "format" : "double"
+          }
+        }
+      },
+      "DailyPerformance" : {
+        "type" : "object",
+        "properties" : {
+          "distanceKm" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "movingTimeSec" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "stoppedTimeSec" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "maxSpeedKmph" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "avgSpeedKmph" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
+      },
+      "Driver" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "phone" : {
+            "type" : "string"
+          },
+          "imageUrl" : {
+            "type" : "string"
+          }
+        }
+      },
+      "Location" : {
+        "type" : "object",
+        "properties" : {
+          "lat" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "lng" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "heading" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
+      },
+      "Metrics" : {
+        "type" : "object",
+        "properties" : {
+          "odometerKm" : {
+            "type" : "number",
+            "format" : "double"
+          }
+        }
+      },
+      "MobileVehicleLiveResponseDto" : {
+        "type" : "object",
+        "properties" : {
+          "vehicles" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/VehicleLive"
+            }
+          }
+        }
+      },
+      "Status" : {
+        "type" : "object",
+        "properties" : {
+          "state" : {
+            "type" : "string"
+          },
+          "lastUpdatedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "stateSince" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        }
+      },
+      "Telemetry" : {
+        "type" : "object",
+        "properties" : {
+          "ignition" : {
+            "type" : "boolean"
+          },
+          "relay" : {
+            "type" : "boolean"
+          },
+          "parking" : {
+            "type" : "boolean"
+          },
+          "speedKmph" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "gpsStatus" : {
+            "type" : "boolean"
+          },
+          "satellites" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "gsmNetwork" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "battery" : {
+            "$ref" : "#/components/schemas/Battery"
+          },
+          "externalPower" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "Vehicle" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "plate" : {
+            "type" : "string"
+          },
+          "type" : {
+            "type" : "string"
+          },
+          "model" : {
+            "type" : "string"
+          },
+          "category" : {
+            "type" : "string"
+          },
+          "mileage" : {
+            "type" : "number"
+          },
+          "subscriptionExpiresOn" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        }
+      },
+      "VehicleLive" : {
+        "type" : "object",
+        "properties" : {
+          "vehicle" : {
+            "$ref" : "#/components/schemas/Vehicle"
+          },
+          "driver" : {
+            "$ref" : "#/components/schemas/Driver"
+          },
+          "status" : {
+            "$ref" : "#/components/schemas/Status"
+          },
+          "location" : {
+            "$ref" : "#/components/schemas/Location"
+          },
+          "telemetry" : {
+            "$ref" : "#/components/schemas/Telemetry"
+          },
+          "metrics" : {
+            "$ref" : "#/components/schemas/Metrics"
+          },
+          "dailyPerformance" : {
+            "$ref" : "#/components/schemas/DailyPerformance"
+          },
+          "trips" : { }
+        }
+      },
+      "FilterParams" : {
+        "type" : "object",
+        "description" : "Filter criteria",
+        "properties" : {
+          "search" : {
+            "type" : "string",
+            "description" : "Multi-field text search (case-insensitive, LIKE matching).\nSearches across entity-specific fields:\n  • User: firstName, lastName, username, phoneNumber\n  • Vehicle: licensePlate, brand, model, chassisNumber, vehicleOwner\n  • Device: imei, simNumber, firmwareVersion\n  • Role: name, description\n"
+          },
+          "viewMode" : {
+            "type" : "string",
+            "description" : "View mode for visibility filtering:\n  • \"HIERARCHY\" → see lower-level entities\n  • \"CREATED_BY\" → see entities created by the current user\nDefault: CREATED_BY\n",
+            "enum" : [ "HIERARCHY", "CREATED_BY" ],
+            "example" : "CREATED_BY"
+          },
+          "entityType" : {
+            "type" : "string",
+            "description" : "Recycle-bin entity type filter",
+            "enum" : [ "all", "USER", "VEHICLE", "DEVICE" ],
+            "example" : "USER"
+          },
+          "state" : {
+            "type" : "string",
+            "description" : "Vehicle live state filter",
+            "enum" : [ "MOVING", "IDLE", "STOPPED", "OFFLINE" ],
+            "example" : "MOVING"
+          }
+        }
+      },
+      "PaginationListRequest" : {
+        "type" : "object",
+        "description" : "Request for fetching a paginated, sorted, and filtered list",
+        "properties" : {
+          "pagination" : {
+            "$ref" : "#/components/schemas/PaginationParams",
+            "description" : "Pagination parameters"
+          },
+          "sort" : {
+            "$ref" : "#/components/schemas/SortParams",
+            "description" : "Sorting parameters"
+          },
+          "filters" : {
+            "$ref" : "#/components/schemas/FilterParams",
+            "description" : "Filter parameters"
+          },
+          "state" : {
+            "type" : "string",
+            "description" : "Vehicle live state filter",
+            "enum" : [ "MOVING", "IDLE", "STOPPED", "OFFLINE" ],
+            "example" : "MOVING"
+          }
+        }
+      },
+      "PaginationParams" : {
+        "type" : "object",
+        "description" : "Pagination configuration",
+        "properties" : {
+          "page" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Page number to fetch (1-based index)",
+            "example" : 1,
+            "minimum" : 1
+          },
+          "size" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Number of records per page",
+            "example" : 10,
+            "maximum" : 100,
+            "minimum" : 1
+          }
+        }
+      },
+      "SortParams" : {
+        "type" : "object",
+        "description" : "Sorting configuration",
+        "properties" : {
+          "by" : {
+            "type" : "string",
+            "description" : "Field to sort results by",
+            "example" : "createdAt"
+          },
+          "order" : {
+            "type" : "string",
+            "description" : "Sorting direction",
+            "enum" : [ "ASC", "DESC" ],
+            "example" : "DESC"
+          }
+        }
+      },
+      "Bounds" : {
+        "type" : "object",
+        "properties" : {
+          "northEast" : {
+            "$ref" : "#/components/schemas/LatLng",
+            "description" : "North-east corner of the bounding box."
+          },
+          "southWest" : {
+            "$ref" : "#/components/schemas/LatLng",
+            "description" : "South-west corner of the bounding box."
+          },
+          "validBounds" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "northEast", "southWest" ]
+      },
+      "Filters" : {
+        "type" : "object",
+        "properties" : {
+          "state" : {
+            "type" : "string",
+            "description" : "Vehicle state filter.",
+            "enum" : [ "TOWING", "MOVING", "IDLE", "STOPPED", "OFFLINE" ],
+            "example" : "STOPPED"
+          },
+          "search" : {
+            "type" : "string",
+            "description" : "Search by plate or name.",
+            "example" : "PB01",
+            "maxLength" : 20,
+            "minLength" : 0
+          }
+        }
+      },
+      "LatLng" : {
+        "type" : "object",
+        "properties" : {
+          "lat" : {
+            "type" : "number",
+            "format" : "double",
+            "description" : "Latitude",
+            "example" : 28.6139,
+            "maximum" : 90.0,
+            "minimum" : -90.0
+          },
+          "lng" : {
+            "type" : "number",
+            "format" : "double",
+            "description" : "Longitude",
+            "example" : 77.209,
+            "maximum" : 180.0,
+            "minimum" : -180.0
+          }
+        },
+        "required" : [ "lat", "lng" ]
+      },
+      "LiveMapRequest" : {
+        "type" : "object",
+        "description" : "Live map request for fetching vehicles in a given bounding box.",
+        "example" : {
+          "bounds" : {
+            "northEast" : {
+              "lat" : 32.0,
+              "lng" : 77.5
+            },
+            "southWest" : {
+              "lat" : 28.0,
+              "lng" : 74.0
+            }
+          },
+          "filters" : {
+            "state" : "STOPPED",
+            "search" : "PB01"
+          }
+        },
+        "properties" : {
+          "bounds" : {
+            "$ref" : "#/components/schemas/Bounds"
+          },
+          "filters" : {
+            "$ref" : "#/components/schemas/Filters"
+          }
+        },
+        "required" : [ "bounds" ]
+      },
+      "ApiResponseListMapVehicleDto" : {
+        "type" : "object",
+        "properties" : {
+          "success" : {
+            "type" : "boolean"
+          },
+          "message" : {
+            "type" : "string"
+          },
+          "data" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/MapVehicleDto"
+            }
+          },
+          "errors" : {
+            "type" : "array",
+            "items" : { }
+          },
+          "meta" : { }
+        }
+      },
+      "MapVehicleDto" : {
+        "type" : "object",
+        "description" : "Vehicle data for map view",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "Vehicle ID",
+            "example" : "123e4567-e89b-12d3-a456-426614174000"
+          },
+          "plate" : {
+            "type" : "string",
+            "description" : "Vehicle plate number",
+            "example" : "PB01 3511"
+          },
+          "lat" : {
+            "type" : "number",
+            "format" : "double",
+            "description" : "Vehicle latitude",
+            "example" : 28.6139
+          },
+          "lng" : {
+            "type" : "number",
+            "format" : "double",
+            "description" : "Vehicle longitude",
+            "example" : 77.209
+          },
+          "heading" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Vehicle heading",
+            "example" : 180
+          },
+          "state" : {
+            "type" : "string",
+            "description" : "Vehicle state",
+            "enum" : [ "TOWING", "MOVING", "IDLE", "STOPPED", "OFFLINE" ],
+            "example" : "RUNNING"
+          },
+          "lastUpdatedAt" : {
+            "type" : "string",
+            "format" : "date-time",
+            "description" : "Vehicle last updated at",
+            "example" : "2026-04-05T12:56:55.418Z"
+          }
+        }
+      },
+      "Page" : {
+        "type" : "object",
+        "description" : "Pagination controls for the report output",
+        "properties" : {
+          "number" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Page number (0-indexed)",
+            "example" : 0,
+            "minimum" : 0
+          },
+          "size" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Number of records per page",
+            "example" : 100,
+            "minimum" : 1
+          }
+        },
+        "required" : [ "number", "size" ]
+      },
+      "Sort" : {
+        "type" : "object",
+        "description" : "Sorting options for the report output",
+        "properties" : {
+          "field" : {
+            "type" : "string",
+            "description" : "Field name to sort by",
+            "example" : "eventTime"
+          },
+          "direction" : {
+            "type" : "string",
+            "description" : "Sorting direction (ASC or DESC)",
+            "example" : "DESC"
+          }
+        },
+        "required" : [ "direction", "field" ]
+      },
+      "TimeRange" : {
+        "type" : "object",
+        "description" : "Time range window for the report data",
+        "properties" : {
+          "from" : {
+            "type" : "string",
+            "format" : "date-time",
+            "description" : "Start instant of the report (UTC)",
+            "example" : "2026-06-04T00:00:00Z"
+          },
+          "to" : {
+            "type" : "string",
+            "format" : "date-time",
+            "description" : "End instant of the report (UTC)",
+            "example" : "2026-06-04T23:59:59Z"
+          }
+        },
+        "required" : [ "from", "to" ]
+      },
+      "VehicleReportRequest" : {
+        "type" : "object",
+        "description" : "Request payload for generating a vehicle report",
+        "properties" : {
+          "vehicleId" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "UUID of the vehicle to generate the report for",
+            "example" : "f5396be4-cc06-45eb-8978-78ec3905d475"
+          },
+          "timeRange" : {
+            "$ref" : "#/components/schemas/TimeRange",
+            "description" : "Time range bounds for the report"
+          },
+          "filters" : {
+            "$ref" : "#/components/schemas/Filters",
+            "description" : "Optional configuration filters for specialized reports (stoppage, overspeed, trip)"
+          },
+          "page" : {
+            "$ref" : "#/components/schemas/Page",
+            "description" : "Pagination settings for report results"
+          },
+          "sort" : {
+            "$ref" : "#/components/schemas/Sort",
+            "description" : "Sorting criteria for report results"
+          }
+        },
+        "required" : [ "timeRange", "vehicleId" ]
+      },
+      "ApiResponseReportResponse" : {
+        "type" : "object",
+        "properties" : {
+          "success" : {
+            "type" : "boolean"
+          },
+          "message" : {
+            "type" : "string"
+          },
+          "data" : {
+            "$ref" : "#/components/schemas/ReportResponse"
+          },
+          "errors" : {
+            "type" : "array",
+            "items" : { }
+          },
+          "meta" : { }
+        }
+      },
+      "ReportColumn" : {
+        "type" : "object",
+        "properties" : {
+          "field" : {
+            "type" : "string"
+          },
+          "header" : {
+            "type" : "string"
+          },
+          "type" : {
+            "type" : "string",
+            "enum" : [ "NUMBER", "STRING", "DATETIME", "DURATION", "LOCATION" ]
+          },
+          "sortable" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "ReportPagination" : {
+        "type" : "object",
+        "properties" : {
+          "pageNumber" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "pageSize" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "totalRecords" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
+      },
+      "ReportResponse" : {
+        "type" : "object",
+        "properties" : {
+          "reportType" : {
+            "type" : "string"
+          },
+          "generatedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "columns" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ReportColumn"
+            }
+          },
+          "summary" : {
+            "type" : "object",
+            "additionalProperties" : { }
+          },
+          "rows" : {
+            "type" : "array",
+            "items" : {
+              "type" : "object",
+              "additionalProperties" : { }
+            }
+          },
+          "pagination" : {
+            "$ref" : "#/components/schemas/ReportPagination"
+          }
+        }
+      },
+      "ApiResponseUUID" : {
+        "type" : "object",
+        "properties" : {
+          "success" : {
+            "type" : "boolean"
+          },
+          "message" : {
+            "type" : "string"
+          },
+          "data" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "errors" : {
+            "type" : "array",
+            "items" : { }
+          },
+          "meta" : { }
+        }
+      },
+      "DeviceTokenRequest" : {
+        "type" : "object",
+        "description" : "Request to register or unregister mobile device FCM token",
+        "properties" : {
+          "token" : {
+            "type" : "string",
+            "description" : "Firebase Cloud Messaging device token",
+            "example" : "fcm_token_abc123XYZ890_example_token_value",
+            "minLength" : 1
+          },
+          "platform" : {
+            "type" : "string",
+            "description" : "Mobile device platform (Required for register, optional for unregister)",
+            "enum" : [ "ANDROID", "IOS" ],
+            "example" : "ANDROID"
+          }
+        },
+        "required" : [ "token" ]
+      },
+      "ApiResponseString" : {
+        "type" : "object",
+        "properties" : {
+          "success" : {
+            "type" : "boolean"
+          },
+          "message" : {
+            "type" : "string"
+          },
+          "data" : {
+            "type" : "string"
+          },
+          "errors" : {
+            "type" : "array",
+            "items" : { }
+          },
+          "meta" : { }
+        }
+      },
+      "ApiResponseListDriverResponse" : {
+        "type" : "object",
+        "properties" : {
+          "success" : {
+            "type" : "boolean"
+          },
+          "message" : {
+            "type" : "string"
+          },
+          "data" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/DriverResponse"
+            }
+          },
+          "errors" : {
+            "type" : "array",
+            "items" : { }
+          },
+          "meta" : { }
+        }
+      },
+      "ApiResponseAuthResponse" : {
+        "type" : "object",
+        "properties" : {
+          "success" : {
+            "type" : "boolean"
+          },
+          "message" : {
+            "type" : "string"
+          },
+          "data" : {
+            "$ref" : "#/components/schemas/AuthResponse"
+          },
+          "errors" : {
+            "type" : "array",
+            "items" : { }
+          },
+          "meta" : { }
+        }
+      },
+      "AuthResponse" : {
+        "type" : "object",
+        "description" : "Unified authentication response for login, refresh, and logout actions",
+        "properties" : {
+          "accessToken" : {
+            "type" : "string",
+            "description" : "JWT access token. Present on login and refresh",
+            "example" : "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+          },
+          "refreshToken" : {
+            "type" : "string",
+            "description" : "Refresh token. Present on login and refresh",
+            "example" : "rt_82bb8c7e91d24"
+          },
+          "expiresIn" : {
+            "type" : "string",
+            "description" : "Access token validity duration (e.g., PT30M). Present for login and refresh, null on logout",
+            "example" : "PT30M"
+          },
+          "refreshTokenExpiresIn" : {
+            "type" : "string",
+            "description" : "Human readable expiry of refresh token. Present for login and refresh, null on logout",
+            "example" : 29
+          }
+        }
+      },
+      "LoginRequest" : {
+        "type" : "object",
+        "description" : "Login credentials for user authentication.",
+        "properties" : {
+          "username" : {
+            "type" : "string",
+            "description" : "Username of the account (case-sensitive)",
+            "example" : "guestuser",
+            "minLength" : 1
+          },
+          "password" : {
+            "type" : "string",
+            "description" : "Account password.",
+            "example" : "abcdef",
+            "minLength" : 1
+          },
+          "rememberMe" : {
+            "type" : "boolean",
+            "default" : true,
+            "description" : "If true, generates a long-lived token.",
+            "example" : true
+          }
+        },
+        "required" : [ "password", "username" ]
+      },
+      "ParkingAlarmRequest" : {
+        "type" : "object",
+        "description" : "Request to enable or disable vehicle parking alarm",
+        "properties" : {
+          "enabled" : {
+            "type" : "boolean",
+            "description" : "True to enable parking alarm, false to disable",
+            "example" : true
+          }
+        },
+        "required" : [ "enabled" ]
+      },
+      "VehicleMileageRequest" : {
+        "type" : "object",
+        "description" : "Request to update vehicle fuel mileage",
+        "properties" : {
+          "mileage" : {
+            "type" : "number",
+            "description" : "Vehicle fuel mileage in kilometers per liter",
+            "example" : 18.5,
+            "minimum" : 0.00
+          }
+        },
+        "required" : [ "mileage" ]
+      },
+      "AlertsConfigRequest" : {
+        "type" : "object",
+        "properties" : {
+          "overspeed" : {
+            "$ref" : "#/components/schemas/OverspeedConfig"
+          },
+          "idle" : {
+            "$ref" : "#/components/schemas/IdleConfig"
+          },
+          "stoppage" : {
+            "$ref" : "#/components/schemas/StoppageConfig"
+          },
+          "geofence" : {
+            "$ref" : "#/components/schemas/SimpleConfig"
+          },
+          "ignition" : {
+            "$ref" : "#/components/schemas/SimpleConfig"
+          },
+          "externalPower" : {
+            "$ref" : "#/components/schemas/SimpleConfig"
+          },
+          "lowBattery" : {
+            "$ref" : "#/components/schemas/SimpleConfig"
+          },
+          "towing" : {
+            "$ref" : "#/components/schemas/SimpleConfig"
+          }
+        }
+      },
+      "IdleConfig" : {
+        "type" : "object",
+        "properties" : {
+          "enabled" : {
+            "type" : "boolean",
+            "example" : true
+          },
+          "thresholdMinutes" : {
+            "type" : "integer",
+            "format" : "int32",
+            "example" : 10,
+            "maximum" : 120,
+            "minimum" : 1
+          }
+        }
+      },
+      "OverspeedConfig" : {
+        "type" : "object",
+        "properties" : {
+          "enabled" : {
+            "type" : "boolean",
+            "example" : true
+          },
+          "limitKmph" : {
+            "type" : "integer",
+            "format" : "int32",
+            "example" : 80,
+            "maximum" : 200,
+            "minimum" : 30
+          }
+        }
+      },
+      "SimpleConfig" : {
+        "type" : "object",
+        "properties" : {
+          "enabled" : {
+            "type" : "boolean",
+            "example" : true
+          }
+        }
+      },
+      "StoppageConfig" : {
+        "type" : "object",
+        "properties" : {
+          "enabled" : {
+            "type" : "boolean",
+            "example" : false
+          },
+          "thresholdHours" : {
+            "type" : "integer",
+            "format" : "int32",
+            "example" : 2,
+            "maximum" : 72,
+            "minimum" : 1
+          }
+        }
+      },
+      "VehicleAlertSettingsRequest" : {
+        "type" : "object",
+        "description" : "Request to update vehicle alert settings configuration",
+        "properties" : {
+          "vehicleIds" : {
+            "type" : "array",
+            "description" : "List of vehicle IDs to apply settings to",
+            "example" : [ "a1b2c3d4-e5f6-7890-1234-567890abcdef" ],
+            "items" : {
+              "type" : "string",
+              "format" : "uuid"
+            }
+          },
+          "alerts" : {
+            "$ref" : "#/components/schemas/AlertsConfigRequest",
+            "description" : "Nested alert configurations",
+            "example" : {
+              "overspeed" : {
+                "enabled" : true,
+                "limitKmph" : 120
+              },
+              "idle" : {
+                "enabled" : true,
+                "thresholdMinutes" : 10
+              },
+              "stoppage" : {
+                "enabled" : true,
+                "thresholdHours" : 2
+              },
+              "geofence" : true,
+              "ignition" : true,
+              "externalPower" : true,
+              "lowBattery" : true,
+              "towing" : true
+            }
+          }
+        }
+      },
+      "UserResetPassword" : {
+        "type" : "object",
+        "properties" : {
+          "oldPassword" : {
+            "type" : "string",
+            "minLength" : 1
+          },
+          "newPassword" : {
+            "type" : "string",
+            "maxLength" : 16,
+            "minLength" : 6
+          },
+          "confirmPassword" : {
+            "type" : "string",
+            "maxLength" : 16,
+            "minLength" : 6
+          }
+        },
+        "required" : [ "confirmPassword", "newPassword", "oldPassword" ]
+      },
+      "AddressRequest" : {
+        "type" : "object",
+        "description" : "DTO for user addresses",
+        "properties" : {
+          "streetLine1" : {
+            "type" : "string",
+            "description" : "Street line 1",
+            "example" : 123,
+            "minLength" : 1
+          },
+          "streetLine2" : {
+            "type" : "string",
+            "description" : "Street line 2",
+            "example" : "Apartment 45B"
+          },
+          "city" : {
+            "type" : "string",
+            "description" : "City",
+            "example" : "Amritsar",
+            "minLength" : 1
+          },
+          "state" : {
+            "type" : "string",
+            "description" : "State",
+            "example" : "Punjab",
+            "minLength" : 1
+          },
+          "postalCode" : {
+            "type" : "string",
+            "description" : "Postal code",
+            "example" : 143001,
+            "maxLength" : 20,
+            "minLength" : 0
+          },
+          "country" : {
+            "type" : "string",
+            "description" : "Country",
+            "example" : "India",
+            "minLength" : 1
+          },
+          "landmark" : {
+            "type" : "string",
+            "description" : "Nearby landmark",
+            "example" : "Paras Kirinyaga Store"
+          },
+          "addressType" : {
+            "type" : "string",
+            "description" : "Type of address",
+            "enum" : [ "HOME", "OFFICE", "DEPOT", "SERVICE_CENTER", "ROUTE_POINT", "OTHER" ],
+            "example" : "HOME"
+          }
+        },
+        "required" : [ "addressType", "city", "country", "state", "streetLine1" ]
+      },
+      "MobileUserProfileRequest" : {
+        "type" : "object",
+        "properties" : {
+          "profileImageUrl" : {
+            "type" : "string",
+            "description" : "Profile image URL",
+            "example" : "https://res.cloudinary.com/dnhvlqc1n/image/upload/v1727545363/818951d8-149f-418e-856e-15b1480cdb94.jpg",
+            "maxLength" : 255,
+            "minLength" : 0
+          },
+          "email" : {
+            "type" : "string",
+            "description" : "Email of the user",
+            "example" : "manpreetsingh@gmail.com",
+            "maxLength" : 100,
+            "minLength" : 0
+          },
+          "address" : {
+            "$ref" : "#/components/schemas/AddressRequest",
+            "description" : "Address for the User",
+            "example" : {
+              "streetLine1" : "123",
+              "streetLine2" : "Apartment 45B",
+              "city" : "Amritsar",
+              "state" : "Punjab",
+              "postalCode" : "143001",
+              "country" : "India",
+              "landmark" : "Paras Kirinyaga Store",
+              "addressType" : "HOME"
+            }
+          }
+        }
+      },
+      "UserMuteNotificationDto" : {
+        "type" : "object",
+        "description" : "User mute notification request",
+        "properties" : {
+          "muted" : {
+            "type" : "boolean",
+            "description" : "Mute notifications",
+            "example" : true
+          }
+        }
+      },
+      "VehicleGeofenceActiveDto" : {
+        "type" : "object",
+        "description" : "Vehicle geofence active request",
+        "properties" : {
+          "active" : {
+            "type" : "boolean",
+            "description" : "Vehicle geofence active",
+            "example" : true
+          }
+        }
+      },
+      "EngineLockRequest" : {
+        "type" : "object",
+        "description" : "Engine lock/unlock request",
+        "properties" : {
+          "engineLocked" : {
+            "type" : "boolean",
+            "description" : "True to lock the engine, false to unlock",
+            "example" : true
+          }
+        },
+        "required" : [ "engineLocked" ]
+      },
+      "ServerSentEventTelemetryStreamResponse" : { },
+      "ApiResponseListYouTubeVideoResponse" : {
+        "type" : "object",
+        "properties" : {
+          "success" : {
+            "type" : "boolean"
+          },
+          "message" : {
+            "type" : "string"
+          },
+          "data" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/YouTubeVideoResponse"
+            }
+          },
+          "errors" : {
+            "type" : "array",
+            "items" : { }
+          },
+          "meta" : { }
+        }
+      },
+      "YouTubeVideoResponse" : {
+        "type" : "object",
+        "description" : "Public response payload for YouTube video",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "format" : "int64",
+            "description" : "YouTube Video ID",
+            "example" : 1
+          },
+          "name" : {
+            "type" : "string",
+            "description" : "YouTube Video Title",
+            "example" : "Rick Astley - Never Gonna Give You Up"
+          },
+          "thumbnail" : {
+            "type" : "string",
+            "description" : "YouTube Thumbnail URL",
+            "example" : "https://i.ytimg.com/vi/dQw4w9WgXcQ/hqdefault.jpg"
+          },
+          "link" : {
+            "type" : "string",
+            "description" : "YouTube Watch URL",
+            "example" : "https://youtube.com/watch?v=dQw4w9WgXcQ"
+          }
+        }
+      },
+      "VehicleTripRequest" : {
+        "type" : "object",
+        "description" : "Trip history query parameters",
+        "properties" : {
+          "from" : {
+            "type" : "string",
+            "format" : "date-time",
+            "description" : "Start of time range (inclusive, UTC)",
+            "example" : "2026-03-13T00:00:00Z"
+          },
+          "to" : {
+            "type" : "string",
+            "format" : "date-time",
+            "description" : "End of time range (inclusive, UTC)",
+            "example" : "2026-03-14T23:59:59Z"
+          },
+          "limit" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 20,
+            "description" : "Maximum number of trips to return",
+            "example" : 20,
+            "maximum" : 100,
+            "minimum" : 1
+          },
+          "offset" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 0,
+            "description" : "Number of trips to skip (offset-based pagination)",
+            "example" : 0,
+            "minimum" : 0
+          },
+          "sort" : {
+            "type" : "string",
+            "default" : "startTime_desc",
+            "description" : "Sort field and direction (field_asc or field_desc)",
+            "example" : "startTime_desc"
+          }
+        },
+        "required" : [ "from", "to" ]
+      },
+      "ApiResponseVehicleTripResponseDto" : {
+        "type" : "object",
+        "properties" : {
+          "success" : {
+            "type" : "boolean"
+          },
+          "message" : {
+            "type" : "string"
+          },
+          "data" : {
+            "$ref" : "#/components/schemas/VehicleTripResponseDto"
+          },
+          "errors" : {
+            "type" : "array",
+            "items" : { }
+          },
+          "meta" : { }
+        }
+      },
+      "Trip" : {
+        "type" : "object",
+        "description" : "Single trip record",
+        "properties" : {
+          "tripId" : {
+            "type" : "integer",
+            "format" : "int64",
+            "description" : "Auto-increment trip identifier",
+            "example" : 1
+          },
+          "startTime" : {
+            "type" : "string",
+            "format" : "date-time",
+            "description" : "Trip start time (UTC)",
+            "example" : "2026-03-13T22:14:11Z"
+          },
+          "endTime" : {
+            "type" : "string",
+            "format" : "date-time",
+            "description" : "Trip end time (UTC)",
+            "example" : "2026-03-13T23:17:33Z"
+          },
+          "movingTimeSec" : {
+            "type" : "integer",
+            "format" : "int64",
+            "description" : "Moving duration in seconds",
+            "example" : 2669
+          },
+          "stoppedTimeSec" : {
+            "type" : "integer",
+            "format" : "int64",
+            "description" : "Stopped duration in seconds",
+            "example" : 0
+          },
+          "avgSpeedKmph" : {
+            "type" : "number",
+            "description" : "Average speed during trip (km/h)",
+            "example" : 32.64
+          },
+          "maxSpeedKmph" : {
+            "type" : "number",
+            "description" : "Maximum speed reached (km/h)",
+            "example" : 65.0
+          },
+          "startOdometerKm" : {
+            "type" : "number",
+            "format" : "double",
+            "description" : "Odometer at trip start (km)",
+            "example" : 500.0
+          },
+          "endOdometerKm" : {
+            "type" : "number",
+            "format" : "double",
+            "description" : "Odometer at trip end (km)",
+            "example" : 524.2
+          },
+          "startAddress" : {
+            "type" : "string",
+            "description" : "Human-readable start address",
+            "example" : "Major District Road 62, Tarn Taran"
+          },
+          "endAddress" : {
+            "type" : "string",
+            "description" : "Human-readable end address",
+            "example" : "Sarhali Khurd, Tarn Taran"
+          },
+          "startLocation" : {
+            "$ref" : "#/components/schemas/Location",
+            "description" : "Start location coordinates (interpolated when clipped at request boundary)"
+          },
+          "endLocation" : {
+            "$ref" : "#/components/schemas/Location",
+            "description" : "End location coordinates"
+          },
+          "tripStatus" : {
+            "type" : "string",
+            "description" : "Trip completion status",
+            "enum" : [ "ONGOING", "COMPLETED_CONTINUOUS", "COMPLETED_DISCONNECTED", "FORCED_CLOSE" ],
+            "example" : "COMPLETED_CONTINUOUS"
+          },
+          "polyline" : {
+            "type" : "string",
+            "description" : "Encoded polyline for map rendering",
+            "example" : "_nh~D}j~gMg]_HqbBwUi[ag@wU}e@oKsP"
+          }
+        }
+      },
+      "VehicleStats" : {
+        "type" : "object",
+        "description" : "Vehicle stats for trip history",
+        "properties" : {
+          "mileage" : {
+            "type" : "number",
+            "description" : "Vehicle fuel mileage in kilometers per liter",
+            "example" : 18.5
+          },
+          "odometerKm" : {
+            "type" : "number",
+            "format" : "double",
+            "description" : "Current vehicle odometer reading in kilometers",
+            "example" : 23140.0
+          }
+        }
+      },
+      "VehicleTripResponseDto" : {
+        "type" : "object",
+        "description" : "Vehicle trip history response with trips and vehicle stats",
+        "properties" : {
+          "trips" : {
+            "type" : "array",
+            "description" : "List of trips within the requested time range",
+            "items" : {
+              "$ref" : "#/components/schemas/Trip"
+            }
+          },
+          "vehicleStats" : {
+            "$ref" : "#/components/schemas/VehicleStats",
+            "description" : "Vehicle stats for trip history calculations"
+          }
+        }
+      },
+      "ApiResponseVehicleGpsDetailsResponseDto" : {
+        "type" : "object",
+        "properties" : {
+          "success" : {
+            "type" : "boolean"
+          },
+          "message" : {
+            "type" : "string"
+          },
+          "data" : {
+            "$ref" : "#/components/schemas/VehicleGpsDetailsResponseDto"
+          },
+          "errors" : {
+            "type" : "array",
+            "items" : { }
+          },
+          "meta" : { }
+        }
+      },
+      "VehicleGpsDetailsResponseDto" : {
+        "type" : "object",
+        "properties" : {
+          "vehiclePlateNo" : {
+            "type" : "string"
+          },
+          "vehicleType" : {
+            "type" : "string",
+            "enum" : [ "MOTORCYCLE", "SCOOTER", "AUTO_RICKSHAW", "CAR", "VAN", "TRUCK", "BUS", "TRAILER", "JCB", "CRANE" ]
+          },
+          "deviceImei" : {
+            "type" : "string"
+          },
+          "deviceSimNo" : {
+            "type" : "string"
+          },
+          "deviceModel" : {
+            "type" : "string",
+            "enum" : [ "V5", "SK05", "G17", "EV02", "PT06", "NAIS", "SCHG", "TRAKX_T140", "TRAKX_V140", "TRAKX_M140", "TRAKX_E140", "TRAKX_140" ]
+          },
+          "trackingType" : {
+            "type" : "string"
+          },
+          "subscriptionExpiresOn" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "validFrom" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "validTo" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }
+      },
+      "ApiResponseVehicleAlertSettingsResponse" : {
+        "type" : "object",
+        "properties" : {
+          "success" : {
+            "type" : "boolean"
+          },
+          "message" : {
+            "type" : "string"
+          },
+          "data" : {
+            "$ref" : "#/components/schemas/VehicleAlertSettingsResponse"
+          },
+          "errors" : {
+            "type" : "array",
+            "items" : { }
+          },
+          "meta" : { }
+        }
+      },
+      "VehicleAlertSettingsResponse" : {
+        "type" : "object",
+        "description" : "Vehicle alert settings configuration",
+        "properties" : {
+          "overspeedEnabled" : {
+            "type" : "boolean",
+            "description" : "Overspeed alert enabled",
+            "example" : true
+          },
+          "overspeedLimitKmph" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Speed limit threshold in km/h",
+            "example" : 80
+          },
+          "idleAlertEnabled" : {
+            "type" : "boolean",
+            "description" : "Idle time alert enabled",
+            "example" : true
+          },
+          "idleThresholdMinutes" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Idle time threshold in minutes",
+            "example" : 10
+          },
+          "stoppageAlertEnabled" : {
+            "type" : "boolean",
+            "description" : "Stoppage duration alert enabled",
+            "example" : false
+          },
+          "stoppageThresholdHours" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Stoppage duration threshold in hours",
+            "example" : 2
+          },
+          "geofenceEnabled" : {
+            "type" : "boolean",
+            "description" : "Geofence breach alert enabled",
+            "example" : false
+          },
+          "ignitionAlertEnabled" : {
+            "type" : "boolean",
+            "description" : "Ignition ON/OFF alert enabled",
+            "example" : true
+          },
+          "externalPowerEnabled" : {
+            "type" : "boolean",
+            "description" : "External power connected/disconnected alert enabled",
+            "example" : true
+          },
+          "lowBatteryAlertEnabled" : {
+            "type" : "boolean",
+            "description" : "Low battery alert enabled",
+            "example" : false
+          },
+          "towingAlertEnabled" : {
+            "type" : "boolean",
+            "description" : "Theft/towing alert enabled",
+            "example" : true
+          }
+        }
+      },
+      "ApiResponseUserVehicleResponseDto" : {
+        "type" : "object",
+        "properties" : {
+          "success" : {
+            "type" : "boolean"
+          },
+          "message" : {
+            "type" : "string"
+          },
+          "data" : {
+            "$ref" : "#/components/schemas/UserVehicleResponseDto"
+          },
+          "errors" : {
+            "type" : "array",
+            "items" : { }
+          },
+          "meta" : { }
+        }
+      },
+      "UserVehicleResponseDto" : {
+        "type" : "object",
+        "properties" : {
+          "vehicles" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/VehicleBasicDto"
+            }
+          }
+        }
+      },
+      "VehicleBasicDto" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "licensePlate" : {
+            "type" : "string"
+          }
+        }
+      },
+      "ApiResponseUserSubscriptionResponseDto" : {
+        "type" : "object",
+        "properties" : {
+          "success" : {
+            "type" : "boolean"
+          },
+          "message" : {
+            "type" : "string"
+          },
+          "data" : {
+            "$ref" : "#/components/schemas/UserSubscriptionResponseDto"
+          },
+          "errors" : {
+            "type" : "array",
+            "items" : { }
+          },
+          "meta" : { }
+        }
+      },
+      "UserSubscriptionResponseDto" : {
+        "type" : "object",
+        "properties" : {
+          "vehicleSummary" : {
+            "$ref" : "#/components/schemas/VehicleSummaryDto"
+          },
+          "vehicles" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/VehicleDto"
+            }
+          }
+        }
+      },
+      "VehicleDto" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "licensePlate" : {
+            "type" : "string"
+          },
+          "deviceImei" : {
+            "type" : "string"
+          },
+          "simNumber" : {
+            "type" : "string"
+          },
+          "vehicleType" : {
+            "type" : "string",
+            "enum" : [ "MOTORCYCLE", "SCOOTER", "AUTO_RICKSHAW", "CAR", "VAN", "TRUCK", "BUS", "TRAILER", "JCB", "CRANE" ]
+          },
+          "deviceModel" : {
+            "type" : "string"
+          },
+          "subscriptionStatus" : {
+            "type" : "boolean"
+          },
+          "planName" : {
+            "type" : "string"
+          },
+          "subscriptionExpiresOn" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }
+      },
+      "VehicleSummaryDto" : {
+        "type" : "object",
+        "properties" : {
+          "totalVehicles" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "activeVehicles" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "inactiveVehicles" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "nearestExpiry" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }
+      },
+      "AddressResponseDto" : {
+        "type" : "object",
+        "description" : "DTO for user addresses in responses",
+        "properties" : {
+          "streetLine1" : {
+            "type" : "string",
+            "description" : "Street line 1",
+            "example" : 123
+          },
+          "streetLine2" : {
+            "type" : "string",
+            "description" : "Street line 2",
+            "example" : "Apartment 45B"
+          },
+          "city" : {
+            "type" : "string",
+            "description" : "City",
+            "example" : "Amritsar"
+          },
+          "state" : {
+            "type" : "string",
+            "description" : "State",
+            "example" : "Punjab"
+          },
+          "postalCode" : {
+            "type" : "string",
+            "description" : "Postal code",
+            "example" : 143001
+          },
+          "country" : {
+            "type" : "string",
+            "description" : "Country",
+            "example" : "India"
+          },
+          "landmark" : {
+            "type" : "string",
+            "description" : "Nearby landmark",
+            "example" : "Paras Kirinyaga Store"
+          },
+          "addressType" : {
+            "type" : "string",
+            "description" : "Type of address",
+            "enum" : [ "HOME", "OFFICE", "DEPOT", "SERVICE_CENTER", "ROUTE_POINT", "OTHER" ],
+            "example" : "HOME"
+          }
+        }
+      },
+      "ApiResponseMobileUserProfileResponse" : {
+        "type" : "object",
+        "properties" : {
+          "success" : {
+            "type" : "boolean"
+          },
+          "message" : {
+            "type" : "string"
+          },
+          "data" : {
+            "$ref" : "#/components/schemas/MobileUserProfileResponse"
+          },
+          "errors" : {
+            "type" : "array",
+            "items" : { }
+          },
+          "meta" : { }
+        }
+      },
+      "MobileUserProfileResponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "username" : {
+            "type" : "string"
+          },
+          "email" : {
+            "type" : "string"
+          },
+          "firstName" : {
+            "type" : "string"
+          },
+          "lastName" : {
+            "type" : "string"
+          },
+          "phoneNumber" : {
+            "type" : "string"
+          },
+          "profileImageUrl" : {
+            "type" : "string"
+          },
+          "active" : {
+            "type" : "boolean"
+          },
+          "address" : {
+            "$ref" : "#/components/schemas/AddressResponseDto"
+          }
+        }
+      },
+      "ApiResponseUserMuteNotificationDto" : {
+        "type" : "object",
+        "properties" : {
+          "success" : {
+            "type" : "boolean"
+          },
+          "message" : {
+            "type" : "string"
+          },
+          "data" : {
+            "$ref" : "#/components/schemas/UserMuteNotificationDto"
+          },
+          "errors" : {
+            "type" : "array",
+            "items" : { }
+          },
+          "meta" : { }
+        }
+      },
+      "ApiResponseListReportTypeResponse" : {
+        "type" : "object",
+        "properties" : {
+          "success" : {
+            "type" : "boolean"
+          },
+          "message" : {
+            "type" : "string"
+          },
+          "data" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ReportTypeResponse"
+            }
+          },
+          "errors" : {
+            "type" : "array",
+            "items" : { }
+          },
+          "meta" : { }
+        }
+      },
+      "ReportTypeResponse" : {
+        "type" : "object",
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "label" : {
+            "type" : "string"
+          },
+          "description" : {
+            "type" : "string"
+          },
+          "defaultSortField" : {
+            "type" : "string"
+          },
+          "supportedFilters" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          }
+        }
+      },
+      "ApiResponseListGeofenceTypeResponse" : {
+        "type" : "object",
+        "properties" : {
+          "success" : {
+            "type" : "boolean"
+          },
+          "message" : {
+            "type" : "string"
+          },
+          "data" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/GeofenceTypeResponse"
+            }
+          },
+          "errors" : {
+            "type" : "array",
+            "items" : { }
+          },
+          "meta" : { }
+        }
+      },
+      "GeofenceTypeResponse" : {
+        "type" : "object",
+        "properties" : {
+          "name" : {
+            "type" : "string"
+          },
+          "label" : {
+            "type" : "string"
+          },
+          "description" : {
+            "type" : "string"
+          }
+        }
+      },
+      "ApiResponseListGeofenceLocationTypeResponse" : {
+        "type" : "object",
+        "properties" : {
+          "success" : {
+            "type" : "boolean"
+          },
+          "message" : {
+            "type" : "string"
+          },
+          "data" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/GeofenceLocationTypeResponse"
+            }
+          },
+          "errors" : {
+            "type" : "array",
+            "items" : { }
+          },
+          "meta" : { }
+        }
+      },
+      "GeofenceLocationTypeResponse" : {
+        "type" : "object",
+        "properties" : {
+          "name" : {
+            "type" : "string"
+          },
+          "label" : {
+            "type" : "string"
+          },
+          "description" : {
+            "type" : "string"
+          }
+        }
+      },
+      "AlertTypeResponse" : {
+        "type" : "object",
+        "properties" : {
+          "name" : {
+            "type" : "string"
+          }
+        }
+      },
+      "ApiResponseListAlertTypeResponse" : {
+        "type" : "object",
+        "properties" : {
+          "success" : {
+            "type" : "boolean"
+          },
+          "message" : {
+            "type" : "string"
+          },
+          "data" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/AlertTypeResponse"
+            }
+          },
+          "errors" : {
+            "type" : "array",
+            "items" : { }
+          },
+          "meta" : { }
+        }
+      },
+      "AddressTypeResponse" : {
+        "type" : "object",
+        "properties" : {
+          "name" : {
+            "type" : "string"
+          },
+          "description" : {
+            "type" : "string"
+          }
+        }
+      },
+      "ApiResponseListAddressTypeResponse" : {
+        "type" : "object",
+        "properties" : {
+          "success" : {
+            "type" : "boolean"
+          },
+          "message" : {
+            "type" : "string"
+          },
+          "data" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/AddressTypeResponse"
+            }
+          },
+          "errors" : {
+            "type" : "array",
+            "items" : { }
+          },
+          "meta" : { }
+        }
+      },
+      "ApiResponseListGeofenceListResponse" : {
+        "type" : "object",
+        "properties" : {
+          "success" : {
+            "type" : "boolean"
+          },
+          "message" : {
+            "type" : "string"
+          },
+          "data" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/GeofenceListResponse"
+            }
+          },
+          "errors" : {
+            "type" : "array",
+            "items" : { }
+          },
+          "meta" : { }
+        }
+      },
+      "GeofenceListResponse" : {
+        "type" : "object",
+        "description" : "Summary response for geofence lists",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "Geofence ID",
+            "example" : "123e4567-e89b-12d3-a456-426614174000"
+          },
+          "name" : {
+            "type" : "string",
+            "description" : "Geofence name",
+            "example" : "Home"
+          },
+          "geofenceType" : {
+            "type" : "string",
+            "description" : "Geofence type (CIRCLE or POLYGON)",
+            "enum" : [ "CIRCLE", "POLYGON" ],
+            "example" : "CIRCLE"
+          },
+          "locationType" : {
+            "type" : "string",
+            "description" : "Location type category",
+            "enum" : [ "TOLL", "WAREHOUSE", "LOADING", "UNLOADING", "PETROL_PUMP", "MAINTENANCE", "PARKING", "YARD", "CUSTOM" ],
+            "example" : "TOLL"
+          },
+          "address" : {
+            "type" : "string",
+            "description" : "Resolved address of the geofence",
+            "example" : 123
+          },
+          "vehicleCount" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Number of associated vehicles",
+            "example" : 5
+          },
+          "active" : {
+            "type" : "boolean",
+            "description" : "Whether the geofence is active",
+            "example" : true
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time",
+            "description" : "Creation timestamp",
+            "example" : "2022-01-01T00:00:00"
+          },
+          "radiusMeters" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Radius in meters (only for CIRCLE)",
+            "example" : 100
+          },
+          "polygonPointCount" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Number of points in polygon (only for POLYGON)",
+            "example" : 5
+          }
+        }
+      },
+      "ApiResponseGeofenceDetailResponse" : {
+        "type" : "object",
+        "properties" : {
+          "success" : {
+            "type" : "boolean"
+          },
+          "message" : {
+            "type" : "string"
+          },
+          "data" : {
+            "$ref" : "#/components/schemas/GeofenceDetailResponse"
+          },
+          "errors" : {
+            "type" : "array",
+            "items" : { }
+          },
+          "meta" : { }
+        }
+      },
+      "GeofenceDetailResponse" : {
+        "type" : "object",
+        "description" : "Detailed response for single geofence",
+        "properties" : {
+          "name" : {
+            "type" : "string",
+            "description" : "Geofence name",
+            "example" : "Home"
+          },
+          "geofenceType" : {
+            "type" : "string",
+            "description" : "Geofence type (CIRCLE or POLYGON)",
+            "enum" : [ "CIRCLE", "POLYGON" ],
+            "example" : "CIRCLE"
+          },
+          "locationType" : {
+            "type" : "string",
+            "description" : "Location type category",
+            "enum" : [ "TOLL", "WAREHOUSE", "LOADING", "UNLOADING", "PETROL_PUMP", "MAINTENANCE", "PARKING", "YARD", "CUSTOM" ],
+            "example" : "TOLL"
+          },
+          "geometry" : {
+            "$ref" : "#/components/schemas/GeofenceGeometryDto",
+            "description" : "Geometry details"
+          },
+          "vehicleIds" : {
+            "type" : "array",
+            "description" : "List of assigned vehicle IDs",
+            "example" : [ "123e4567-e89b-12d3-a456-426614174000" ],
+            "items" : {
+              "type" : "string",
+              "format" : "uuid"
+            }
+          }
+        }
+      }
+    },
+    "securitySchemes" : {
+      "bearerAuth" : {
+        "type" : "http",
+        "description" : "JWT Authorization header using the Bearer scheme. Example: 'Bearer <token>'",
+        "scheme" : "bearer",
+        "bearerFormat" : "JWT"
+      }
+    }
+  }
+}
