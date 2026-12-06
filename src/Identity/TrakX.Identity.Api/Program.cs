@@ -85,7 +85,8 @@ app.MapPost("/connect/token", HandleTokenAsync);
 
 app.Run();
 
-static async Task<IResult> HandleTokenAsync(HttpContext context, UserManager<ApplicationUser> users)
+static async Task<IResult> HandleTokenAsync(
+    HttpContext context, UserManager<ApplicationUser> users)
 {
     var request = context.GetOpenIddictServerRequest()
         ?? throw new InvalidOperationException("The OpenID Connect request cannot be retrieved.");
@@ -111,7 +112,7 @@ static async Task<IResult> HandleTokenAsync(HttpContext context, UserManager<App
         }
 
         await users.ResetAccessFailedCountAsync(user);
-        return Results.SignIn(BuildPrincipal(user, request.GetScopes()), authenticationScheme: OpenIddictServerAspNetCoreDefaults.AuthenticationScheme);
+        return Results.SignIn(await BuildPrincipalAsync(user, request.GetScopes(), users), authenticationScheme: OpenIddictServerAspNetCoreDefaults.AuthenticationScheme);
     }
 
     if (request.IsRefreshTokenGrantType())
@@ -121,19 +122,25 @@ static async Task<IResult> HandleTokenAsync(HttpContext context, UserManager<App
         if (user is null || await users.IsLockedOutAsync(user))
             return Rejected(Errors.InvalidGrant, "The refresh token is no longer valid.");
 
-        return Results.SignIn(BuildPrincipal(user, result.Principal!.GetScopes()), authenticationScheme: OpenIddictServerAspNetCoreDefaults.AuthenticationScheme);
+        return Results.SignIn(await BuildPrincipalAsync(user, result.Principal!.GetScopes(), users), authenticationScheme: OpenIddictServerAspNetCoreDefaults.AuthenticationScheme);
     }
 
     throw new InvalidOperationException("The specified grant type is not supported.");
 }
 
-static ClaimsPrincipal BuildPrincipal(ApplicationUser user, IEnumerable<string> scopes)
+static async Task<ClaimsPrincipal> BuildPrincipalAsync(
+    ApplicationUser user, IEnumerable<string> scopes, UserManager<ApplicationUser> users)
 {
     var identity = new ClaimsIdentity(
         authenticationType: "OpenIddict.Server.AspNetCore", nameType: Claims.Name, roleType: Claims.Role);
     identity.SetClaim(Claims.Subject, user.Id.ToString())
-        .SetClaim(Claims.Name, user.UserName)
-        .SetClaim(Claims.Email, user.Email);
+        .SetClaim(Claims.Name, user.DisplayName ?? user.UserName)
+        .SetClaim(Claims.Email, user.Email)
+        .SetClaim("userId", user.UserName);
+
+    // Roles are read on every issue and refresh, so changes apply at the next token.
+    var roleNames = await users.GetRolesAsync(user);
+    identity.SetClaims(Claims.Role, [.. roleNames]);
 
     var principal = new ClaimsPrincipal(identity);
     principal.SetScopes(scopes);

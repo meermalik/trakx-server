@@ -29,6 +29,7 @@ public static class DependencyInjection
                 options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(configuration.GetRequired<int>("Identity:Lockout:LockoutMinutes"));
                 options.Lockout.AllowedForNewUsers = true;
             })
+            .AddRoles<ApplicationRole>()
             .AddEntityFrameworkStores<IdentityDbContext>();
 
         services.AddOpenIddict()

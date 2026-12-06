@@ -85,6 +85,31 @@ public sealed class TokenEndpointTests(IdentityApiFixture api)
         Assert.Equal(HttpStatusCode.OK, refresh.StatusCode);
     }
 
+    private static JsonElement Payload(string jwt)
+    {
+        var part = jwt.Split('.')[1].Replace('-', '+').Replace('_', '/');
+        part = part.PadRight(part.Length + (4 - part.Length % 4) % 4, '=');
+        return JsonDocument.Parse(Convert.FromBase64String(part)).RootElement;
+    }
+
+    [Fact]
+    public async Task Access_token_carries_role_and_userId_for_both_login_and_refresh()
+    {
+        var login = await (await PasswordLoginAsync(IdentityApiFixture.Password)).Content.ReadFromJsonAsync<JsonElement>();
+        var refresh = await (await api.Client.PostAsync("/connect/token", Form(
+            ("grant_type", "refresh_token"), ("client_id", "trakx-mobile"),
+            ("refresh_token", login.GetProperty("refresh_token").GetString()!)))).Content.ReadFromJsonAsync<JsonElement>();
+
+        foreach (var token in new[] { login, refresh })
+        {
+            var claims = Payload(token.GetProperty("access_token").GetString()!);
+            Assert.Equal("END USER", claims.GetProperty("role").GetString());
+            Assert.Equal(IdentityApiFixture.Email, claims.GetProperty("userId").GetString());
+            Assert.False(claims.TryGetProperty("permissions", out _));
+            Assert.True(Guid.TryParse(claims.GetProperty("sub").GetString(), out _));
+        }
+    }
+
     [Fact]
     public async Task Wrong_password_is_rejected_with_invalid_grant()
     {

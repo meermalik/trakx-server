@@ -1,3 +1,4 @@
+using System.Security.Claims;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -11,6 +12,7 @@ namespace TrakX.Identity.Infrastructure.Seeding;
 public sealed class IdentitySeeder(
     IdentityDbContext db,
     UserManager<ApplicationUser> users,
+    RoleManager<ApplicationRole> roles,
     IOpenIddictApplicationManager applications,
     IConfiguration configuration,
     ILogger<IdentitySeeder> logger)
@@ -21,6 +23,7 @@ public sealed class IdentitySeeder(
     {
         await db.Database.MigrateAsync(ct);
         await EnsureMobileClientAsync(ct);
+        await EnsureRolesAsync();
         await EnsureAdminAsync();
     }
 
@@ -54,17 +57,33 @@ public sealed class IdentitySeeder(
         logger.LogInformation("Registered OpenIddict client {ClientId}", MobileClientId);
     }
 
+    private async Task EnsureRolesAsync()
+    {
+        foreach (var name in RoleCatalog.Roles)
+            if (await roles.FindByNameAsync(name) is null)
+                Require(await roles.CreateAsync(new ApplicationRole(name) { Id = Guid.NewGuid() }), $"creating role {name}");
+    }
+
+    private static void Require(IdentityResult result, string action)
+    {
+        if (!result.Succeeded)
+            throw new InvalidOperationException($"Seeding failed {action}: " + string.Join("; ", result.Errors.Select(e => e.Code)));
+    }
+
     private async Task EnsureAdminAsync()
     {
         var email = configuration["Identity:Seed:AdminEmail"];
         var password = configuration["Identity:Seed:AdminPassword"];
         if (string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(password)) return;
-        if (await users.FindByEmailAsync(email) is not null) return;
+        var user = await users.FindByEmailAsync(email);
+        if (user is null)
+        {
+            user = new ApplicationUser { Id = Guid.NewGuid(), UserName = email, Email = email, EmailConfirmed = true };
+            Require(await users.CreateAsync(user, password), "creating admin");
+            logger.LogInformation("Seeded initial user {Email}", email);
+        }
 
-        var user = new ApplicationUser { Id = Guid.NewGuid(), UserName = email, Email = email, EmailConfirmed = true };
-        var result = await users.CreateAsync(user, password);
-        if (!result.Succeeded)
-            throw new InvalidOperationException("Seeding admin failed: " + string.Join("; ", result.Errors.Select(e => e.Code)));
-        logger.LogInformation("Seeded initial user {Email}", email);
+        if (!await users.IsInRoleAsync(user, RoleCatalog.EndUser))
+            Require(await users.AddToRoleAsync(user, RoleCatalog.EndUser), "assigning admin role");
     }
 }
