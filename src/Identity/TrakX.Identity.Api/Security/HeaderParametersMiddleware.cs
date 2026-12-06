@@ -16,13 +16,10 @@ public sealed class HeaderParametersMiddleware(RequestDelegate next)
         ("X-Scope", "scope"),
     ];
 
-    private static readonly string[] Paths = ["/connect/token", "/connect/revoke"];
-
     public async Task InvokeAsync(HttpContext context)
     {
         var request = context.Request;
-        if (!HttpMethods.IsPost(request.Method)
-            || !Paths.Any(p => request.Path.Equals(p, StringComparison.OrdinalIgnoreCase))
+        if (!TokenPaths.IsTokenOrRevoke(request)
             || !Map.Any(m => request.Headers.ContainsKey(m.Header)))
         {
             await next(context);

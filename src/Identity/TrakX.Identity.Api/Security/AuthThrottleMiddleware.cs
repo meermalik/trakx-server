@@ -11,7 +11,7 @@ public sealed class AuthThrottleOptions
     [Range(1, int.MaxValue)] public int IpPermitLimit { get; set; }
     [Range(1, int.MaxValue)] public int IpWindowSeconds { get; set; }
 
-    /// <summary>Password attempts per username (across all IPs) within <see cref="UsernameWindowSeconds"/>; slows distributed guessing.</summary>
+    /// <summary>Password attempts per username and IP within <see cref="UsernameWindowSeconds"/>.</summary>
     [Range(1, int.MaxValue)] public int UsernamePermitLimit { get; set; }
     [Range(1, int.MaxValue)] public int UsernameWindowSeconds { get; set; }
 }
@@ -22,8 +22,6 @@ public sealed class AuthThrottleOptions
 /// </summary>
 public sealed class AuthThrottleMiddleware : IDisposable
 {
-    private static readonly string[] ThrottledPaths = ["/connect/token", "/connect/revoke"];
-
     private readonly RequestDelegate _next;
     private readonly PartitionedRateLimiter<string> _byIp;
     private readonly PartitionedRateLimiter<string> _byUsername;
@@ -42,8 +40,7 @@ public sealed class AuthThrottleMiddleware : IDisposable
 
     public async Task InvokeAsync(HttpContext context)
     {
-        if (!HttpMethods.IsPost(context.Request.Method) ||
-            !ThrottledPaths.Any(p => context.Request.Path.Equals(p, StringComparison.OrdinalIgnoreCase)))
+        if (!TokenPaths.IsTokenOrRevoke(context.Request))
         {
             await _next(context);
             return;
@@ -62,8 +59,11 @@ public sealed class AuthThrottleMiddleware : IDisposable
             var form = await context.Request.ReadFormAsync(context.RequestAborted);
             if (form["grant_type"] == "password" && form["username"].ToString() is { Length: > 0 } username)
             {
-                var key = username.Trim().ToLowerInvariant();
-                using var userLease = await _byUsername.AcquireAsync(key.Length > 256 ? key[..256] : key, 1, context.RequestAborted);
+                // Keyed by username and IP so a stranger can't exhaust a victim's budget from elsewhere; guessing across
+                // many IPs is still bounded by account lockout.
+                var name = username.Trim().ToLowerInvariant();
+                var key = (name.Length > 256 ? name[..256] : name) + "|" + context.Connection.RemoteIpAddress;
+                using var userLease = await _byUsername.AcquireAsync(key, 1, context.RequestAborted);
                 if (!userLease.IsAcquired)
                 {
                     await RejectAsync(context, userLease, _usernameWindow);

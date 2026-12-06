@@ -41,6 +41,15 @@ public sealed class IdentityApiFixture : IAsyncLifetime
         Assert.True(result.Succeeded);
     }
 
+    public async Task ChangePasswordAsync(string email, string newPassword)
+    {
+        using var scope = _factory!.Services.CreateScope();
+        var users = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
+        var user = (await users.FindByEmailAsync(email))!;
+        Assert.True((await users.RemovePasswordAsync(user)).Succeeded);
+        Assert.True((await users.AddPasswordAsync(user, newPassword)).Succeeded);
+    }
+
     public async Task InitializeAsync()
     {
         await _db.StartAsync();
@@ -109,6 +118,24 @@ public sealed class TokenEndpointTests(IdentityApiFixture api)
             Assert.False(claims.TryGetProperty("permissions", out _));
             Assert.True(Guid.TryParse(claims.GetProperty("sub").GetString(), out _));
         }
+    }
+
+    [Fact]
+    public async Task Refresh_token_stops_working_after_a_password_change_and_stamp_is_not_in_the_access_token()
+    {
+        const string email = "stamp@trakx.local";
+        await api.CreateUserAsync(email, "Original!Pass123");
+        var login = await (await api.Client.PostAsync("/connect/token", Form(
+            ("grant_type", "password"), ("client_id", "trakx-mobile"), ("username", email),
+            ("password", "Original!Pass123"), ("scope", "offline_access")))).Content.ReadFromJsonAsync<JsonElement>();
+        Assert.False(Payload(login.GetProperty("access_token").GetString()!).TryGetProperty("security_stamp", out _));
+
+        await api.ChangePasswordAsync(email, "Changed!Pass12345");
+
+        var refresh = await api.Client.PostAsync("/connect/token", Form(
+            ("grant_type", "refresh_token"), ("client_id", "trakx-mobile"),
+            ("refresh_token", login.GetProperty("refresh_token").GetString()!)));
+        Assert.Equal(HttpStatusCode.BadRequest, refresh.StatusCode);
     }
 
     [Fact]

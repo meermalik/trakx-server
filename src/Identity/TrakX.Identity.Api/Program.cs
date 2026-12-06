@@ -18,6 +18,7 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddIdentityInfrastructure(builder.Configuration);
 builder.Services.AddAuthentication();
 builder.Services.AddAuthorization();
+builder.Services.AddSingleton<UserLock>();
 builder.Services.AddOptions<AuthThrottleOptions>()
     .Bind(builder.Configuration.GetSection("Identity:RateLimit"))
     .ValidateDataAnnotations()
@@ -43,8 +44,12 @@ builder.Services.AddOpenIddict()
                 return default;
             }));
 
-        if (builder.Configuration["Identity:Issuer"] is { Length: > 0 } issuer)
-            server.SetIssuer(new Uri(issuer));
+        var issuerSetting = builder.Configuration["Identity:Issuer"];
+        if (!builder.Environment.IsDevelopment()
+            && !(Uri.TryCreate(issuerSetting, UriKind.Absolute, out var secureIssuer) && secureIssuer.Scheme == Uri.UriSchemeHttps))
+            throw new InvalidOperationException("Identity:Issuer must be an absolute https URL outside Development.");
+        if (issuerSetting is { Length: > 0 })
+            server.SetIssuer(new Uri(issuerSetting));
 
         // Signed (not encrypted) JWTs so the Platform can validate them from the public JWKS with no call to Identity.
         server.DisableAccessTokenEncryption();
@@ -85,6 +90,8 @@ if (app.Configuration.GetRequired<bool>("Identity:UseForwardedHeaders"))
     app.UseForwardedHeaders(new ForwardedHeadersOptions { ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto });
 }
 
+if (!app.Environment.IsDevelopment()) app.UseHsts();
+
 app.UseMiddleware<HeaderParametersMiddleware>();
 app.UseMiddleware<AuthThrottleMiddleware>();
 app.UseAuthentication();
@@ -96,7 +103,7 @@ app.MapPost("/connect/token", HandleTokenAsync);
 app.Run();
 
 static async Task<IResult> HandleTokenAsync(
-    HttpContext context, UserManager<ApplicationUser> users)
+    HttpContext context, UserManager<ApplicationUser> users, UserLock userLock)
 {
     var request = context.GetOpenIddictServerRequest()
         ?? throw new InvalidOperationException("The OpenID Connect request cannot be retrieved.");
@@ -111,17 +118,23 @@ static async Task<IResult> HandleTokenAsync(
             return Rejected(Errors.InvalidGrant, "The username or password is invalid.");
         }
 
-        // Same message as a wrong password, so a locked account can't be told apart from a bad credential.
-        if (await users.IsLockedOutAsync(user))
-            return Rejected(Errors.InvalidGrant, "The username or password is invalid.");
-
-        if (!await users.CheckPasswordAsync(user, request.Password!))
+        using (await userLock.AcquireAsync(user.Id, context.RequestAborted))
         {
-            await users.AccessFailedAsync(user);
-            return Rejected(Errors.InvalidGrant, "The username or password is invalid.");
+            // Same message as a wrong password, so a locked account can't be told apart from a bad credential.
+            // A real hash runs first so a locked account doesn't answer measurably faster.
+            var passwordOk = await users.CheckPasswordAsync(user, request.Password!);
+            if (await users.IsLockedOutAsync(user))
+                return Rejected(Errors.InvalidGrant, "The username or password is invalid.");
+
+            if (!passwordOk)
+            {
+                await users.AccessFailedAsync(user);
+                return Rejected(Errors.InvalidGrant, "The username or password is invalid.");
+            }
+
+            await users.ResetAccessFailedCountAsync(user);
         }
 
-        await users.ResetAccessFailedCountAsync(user);
         return Results.SignIn(await BuildPrincipalAsync(user, request.GetScopes(), users), authenticationScheme: OpenIddictServerAspNetCoreDefaults.AuthenticationScheme);
     }
 
@@ -129,7 +142,9 @@ static async Task<IResult> HandleTokenAsync(
     {
         var result = await context.AuthenticateAsync(OpenIddictServerAspNetCoreDefaults.AuthenticationScheme);
         var user = result.Principal is null ? null : await users.FindByIdAsync(result.Principal.GetClaim(Claims.Subject)!);
-        if (user is null || await users.IsLockedOutAsync(user))
+        // The stamp changes on password change/reset, which must end every session issued before it.
+        if (user is null || await users.IsLockedOutAsync(user)
+            || result.Principal!.GetClaim(Program.SecurityStampClaim) != await users.GetSecurityStampAsync(user))
             return Rejected(Errors.InvalidGrant, "The refresh token is no longer valid.");
 
         return Results.SignIn(await BuildPrincipalAsync(user, result.Principal!.GetScopes(), users), authenticationScheme: OpenIddictServerAspNetCoreDefaults.AuthenticationScheme);
@@ -146,7 +161,8 @@ static async Task<ClaimsPrincipal> BuildPrincipalAsync(
     identity.SetClaim(Claims.Subject, user.Id.ToString())
         .SetClaim(Claims.Name, user.DisplayName ?? user.UserName)
         .SetClaim(Claims.Email, user.Email)
-        .SetClaim("userId", user.UserName);
+        .SetClaim("userId", user.UserName)
+        .SetClaim(Program.SecurityStampClaim, await users.GetSecurityStampAsync(user));
 
     // Roles are read on every issue and refresh, so changes apply at the next token.
     var roleNames = await users.GetRolesAsync(user);
@@ -155,7 +171,8 @@ static async Task<ClaimsPrincipal> BuildPrincipalAsync(
     var principal = new ClaimsPrincipal(identity);
     principal.SetScopes(scopes);
     // Claims go into the access token only; no identity token is issued.
-    principal.SetDestinations(_ => [Destinations.AccessToken]);
+    // The security stamp stays in the refresh token only.
+    principal.SetDestinations(claim => claim.Type == Program.SecurityStampClaim ? [] : [Destinations.AccessToken]);
     return principal;
 }
 
@@ -168,4 +185,7 @@ static IResult Rejected(string error, string description) =>
         }),
         [OpenIddictServerAspNetCoreDefaults.AuthenticationScheme]);
 
-public partial class Program;
+public partial class Program
+{
+    internal const string SecurityStampClaim = "security_stamp";
+}

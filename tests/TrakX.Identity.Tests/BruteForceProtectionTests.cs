@@ -28,6 +28,18 @@ public sealed class BruteForceProtectionTests(IdentityApiFixture api)
     }
 
     [Fact]
+    public async Task Trailing_slash_on_the_token_path_is_throttled_too()
+    {
+        var client = api.NewClient(new() { ["Identity:RateLimit:IpPermitLimit"] = "2" });
+        Task<HttpResponseMessage> Post() => client.PostAsync("/connect/token/", new FormUrlEncodedContent(new Dictionary<string, string>
+            { ["grant_type"] = "password", ["client_id"] = "trakx-mobile", ["username"] = "x@trakx.local", ["password"] = "wrong" }));
+
+        await Post();
+        await Post();
+        Assert.Equal(HttpStatusCode.TooManyRequests, (await Post()).StatusCode);
+    }
+
+    [Fact]
     public async Task Requests_from_one_ip_are_rate_limited_across_usernames()
     {
         var client = api.NewClient(new() { ["Identity:RateLimit:IpPermitLimit"] = "3" });
