@@ -77,6 +77,7 @@ public sealed class TokenEndpointTests(IdentityApiFixture api)
         var login = await PasswordLoginAsync(IdentityApiFixture.Password);
         Assert.Equal(HttpStatusCode.OK, login.StatusCode);
         var body = await login.Content.ReadFromJsonAsync<JsonElement>();
+        Assert.Equal(90L * 24 * 3600, body.GetProperty("refresh_token_expires_in").GetInt64());
         Assert.Equal(3, body.GetProperty("access_token").GetString()!.Split('.').Length); // JWS, not an encrypted JWE
 
         var refresh = await api.Client.PostAsync("/connect/token", Form(

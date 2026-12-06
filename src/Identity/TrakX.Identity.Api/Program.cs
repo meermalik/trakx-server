@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.HttpOverrides;
 using TrakX.Identity.Api.Security;
 using Microsoft.AspNetCore.Identity;
 using OpenIddict.Abstractions;
+using OpenIddict.Server;
 using OpenIddict.Server.AspNetCore;
 using TrakX.Identity.Infrastructure;
 using TrakX.Identity.Infrastructure.Persistence;
@@ -31,7 +32,16 @@ builder.Services.AddOpenIddict()
         server.RegisterScopes(Scopes.Email, Scopes.Roles, Scopes.OfflineAccess);
 
         server.SetAccessTokenLifetime(TimeSpan.FromMinutes(builder.Configuration.GetRequired<int>("Identity:Tokens:AccessTokenMinutes")));
-        server.SetRefreshTokenLifetime(TimeSpan.FromDays(builder.Configuration.GetRequired<int>("Identity:Tokens:RefreshTokenDays")));
+        var refreshLifetime = TimeSpan.FromDays(builder.Configuration.GetRequired<int>("Identity:Tokens:RefreshTokenDays"));
+        server.SetRefreshTokenLifetime(refreshLifetime);
+        // Standard responses only report the access token's expires_in, so add the refresh token's too (seconds).
+        server.AddEventHandler<OpenIddictServerEvents.ApplyTokenResponseContext>(handler =>
+            handler.UseInlineHandler(context =>
+            {
+                if (!string.IsNullOrEmpty(context.Response.RefreshToken))
+                    context.Response["refresh_token_expires_in"] = (long)refreshLifetime.TotalSeconds;
+                return default;
+            }));
 
         if (builder.Configuration["Identity:Issuer"] is { Length: > 0 } issuer)
             server.SetIssuer(new Uri(issuer));
