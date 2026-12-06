@@ -165,6 +165,7 @@ public sealed class LegacyAuthMiddleware(RequestDelegate next, IOptions<LegacyAu
         var body = Encoding.UTF8.GetString(buffer.ToArray());
         context.Response.StatusCode = StatusCodes.Status200OK;
         context.Response.ContentType = null;
+        context.Response.ContentLength = null; // Kestrel rejects a body that doesn't match the forwarded length
         context.Response.Headers.Remove("Cache-Control");
         context.Response.Headers.Remove("Pragma");
         if (string.IsNullOrWhiteSpace(body)) body = "{}";
