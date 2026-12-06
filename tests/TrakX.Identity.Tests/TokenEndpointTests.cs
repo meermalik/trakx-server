@@ -95,6 +95,24 @@ public sealed class TokenEndpointTests(IdentityApiFixture api)
     }
 
     [Fact]
+    public async Task Grant_type_client_id_and_scope_can_be_sent_as_headers()
+    {
+        var request = new HttpRequestMessage(HttpMethod.Post, "/connect/token")
+        {
+            Content = Form(("username", IdentityApiFixture.Email), ("password", IdentityApiFixture.Password)),
+        };
+        request.Headers.Add("X-Grant-Type", "password");
+        request.Headers.Add("X-Client-Id", "trakx-mobile");
+        request.Headers.Add("X-Scope", "offline_access");
+
+        var response = await api.Client.SendAsync(request);
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var body = await response.Content.ReadAsStringAsync();
+        Assert.Contains("refresh_token", body);
+    }
+
+    [Fact]
     public async Task Logout_via_revoke_makes_the_refresh_token_unusable()
     {
         var login = await PasswordLoginAsync(IdentityApiFixture.Password);

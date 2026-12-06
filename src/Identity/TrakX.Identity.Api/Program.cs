@@ -75,6 +75,7 @@ if (app.Configuration.GetRequired<bool>("Identity:UseForwardedHeaders"))
     app.UseForwardedHeaders(new ForwardedHeadersOptions { ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto });
 }
 
+app.UseMiddleware<HeaderParametersMiddleware>();
 app.UseMiddleware<AuthThrottleMiddleware>();
 app.UseAuthentication();
 app.UseAuthorization();
