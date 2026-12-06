@@ -7,6 +7,12 @@ using Testcontainers.PostgreSql;
 namespace TrakX.Identity.Tests;
 
 /// <summary>Boots Identity against a throwaway PostgreSQL container (requires Docker).</summary>
+[CollectionDefinition(Name)]
+public sealed class IdentityCollection : ICollectionFixture<IdentityApiFixture>
+{
+    public const string Name = "identity";
+}
+
 public sealed class IdentityApiFixture : IAsyncLifetime
 {
     public const string Email = "tester@trakx.local";
@@ -16,6 +22,8 @@ public sealed class IdentityApiFixture : IAsyncLifetime
     private WebApplicationFactory<Program>? _factory;
 
     public HttpClient Client { get; private set; } = null!;
+
+    public HttpClient NewClient() => _factory!.CreateClient();
 
     public async Task InitializeAsync()
     {
@@ -36,7 +44,8 @@ public sealed class IdentityApiFixture : IAsyncLifetime
     }
 }
 
-public sealed class TokenEndpointTests(IdentityApiFixture api) : IClassFixture<IdentityApiFixture>
+[Collection(IdentityCollection.Name)]
+public sealed class TokenEndpointTests(IdentityApiFixture api)
 {
     private static FormUrlEncodedContent Form(params (string, string)[] fields) =>
         new(fields.Select(f => new KeyValuePair<string, string>(f.Item1, f.Item2)));

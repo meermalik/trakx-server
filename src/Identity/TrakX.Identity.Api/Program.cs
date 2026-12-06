@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Identity;
 using OpenIddict.Abstractions;
 using OpenIddict.Server.AspNetCore;
+using TrakX.Identity.Api.Compatibility;
 using TrakX.Identity.Infrastructure;
 using TrakX.Identity.Infrastructure.Persistence;
 using TrakX.Identity.Infrastructure.Seeding;
@@ -15,12 +16,19 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddIdentityInfrastructure(builder.Configuration);
 builder.Services.AddAuthentication();
 builder.Services.AddAuthorization();
+builder.Services.Configure<LegacyAuthOptions>(builder.Configuration.GetSection("Identity:LegacyAuth"));
+builder.Services.PostConfigure<LegacyAuthOptions>(o =>
+{
+    if (builder.Configuration["Identity:LegacyAuth:SecureCookies"] is null)
+        o.SecureCookies = !builder.Environment.IsDevelopment();
+});
 
 var tokenOptions = builder.Configuration.GetSection("Identity:Tokens");
 builder.Services.AddOpenIddict()
     .AddServer(server =>
     {
         server.SetTokenEndpointUris("/connect/token");
+        server.SetRevocationEndpointUris("/connect/revoke");
         server.AllowPasswordFlow().AllowRefreshTokenFlow();
         server.RegisterScopes(Scopes.Email, Scopes.Roles, Scopes.OfflineAccess);
 
@@ -63,6 +71,8 @@ if (app.Configuration.GetValue("Identity:ApplyMigrationsOnStartup", app.Environm
     await scope.ServiceProvider.GetRequiredService<IdentitySeeder>().MigrateAndSeedAsync(CancellationToken.None);
 }
 
+app.UseMiddleware<LegacyAuthMiddleware>();
+app.UseRouting(); // explicit so routing happens after the legacy path rewrite
 app.UseAuthentication();
 app.UseAuthorization();
 

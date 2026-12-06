@@ -27,9 +27,7 @@ public sealed class IdentitySeeder(
     // Public client: the mobile/web apps cannot keep a secret. Password + refresh flows only.
     private async Task EnsureMobileClientAsync(CancellationToken ct)
     {
-        if (await applications.FindByClientIdAsync(MobileClientId, ct) is not null) return;
-
-        await applications.CreateAsync(new OpenIddictApplicationDescriptor
+        var descriptor = new OpenIddictApplicationDescriptor
         {
             ClientId = MobileClientId,
             ClientType = ClientTypes.Public,
@@ -37,13 +35,22 @@ public sealed class IdentitySeeder(
             Permissions =
             {
                 Permissions.Endpoints.Token,
+                Permissions.Endpoints.Revocation,
                 Permissions.GrantTypes.Password,
                 Permissions.GrantTypes.RefreshToken,
                 Permissions.Scopes.Email,
                 Permissions.Scopes.Roles,
                 Permissions.Prefixes.Scope + Scopes.OfflineAccess
             }
-        }, ct);
+        };
+
+        if (await applications.FindByClientIdAsync(MobileClientId, ct) is { } existing)
+        {
+            await applications.UpdateAsync(existing, descriptor, ct);
+            return;
+        }
+
+        await applications.CreateAsync(descriptor, ct);
         logger.LogInformation("Registered OpenIddict client {ClientId}", MobileClientId);
     }
 

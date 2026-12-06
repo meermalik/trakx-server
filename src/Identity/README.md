@@ -27,6 +27,8 @@ curl -X POST localhost:5155/connect/token -d grant_type=password -d client_id=tr
 - Development signing keys are ephemeral (tokens die on restart). Outside Development, `Identity:SigningCertificatePath` and `Identity:EncryptionCertificatePath` (PKCS#12, plus `...Password`) are required or startup fails.
 - Token lifetimes are placeholders (`Identity:Tokens:AccessTokenMinutes` 15, `RefreshTokenDays` 30) until the current system's values are known.
 - Tests (`dotnet test tests/TrakX.Identity.Tests`) start a throwaway PostgreSQL container, so Docker must be running.
-- Not done yet: the legacy `/mobile/auth/*` routes and refresh-token cookie, roles/claims parity, user migration.
+- Legacy Mobile API auth routes are served by Identity (`Compatibility/LegacyAuthMiddleware.cs`), translating onto the OpenIddict endpoints: `POST /mobile/auth/login` (JSON `username`, `password`, `rememberMe`), `POST /mobile/auth/refresh` (refresh cookie, rotates the token), `POST /mobile/auth/logout` (revokes the refresh token, clears cookies). Responses use the `ApiResponse` envelope with `AuthResponse` data. In production route `/mobile/auth/*` to Identity at the reverse proxy.
+- **Assumptions, unconfirmed against the live system:** cookie names (`access_token`, `refresh_token`; configurable under `Identity:LegacyAuth`), cookie flags (HttpOnly, SameSite=Lax, refresh cookie path `/mobile/auth`), `expiresIn` as ISO duration, `refreshTokenExpiresIn` as whole days, 401 for failures, and `rememberMe` currently has no effect.
+- Not done yet: roles/claims parity and user migration.
 
 Design and compatibility constraints: [docs/architecture.md](../../docs/architecture.md).
